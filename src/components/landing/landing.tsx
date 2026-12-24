@@ -9,6 +9,7 @@ import { BRAND, CUISINES } from '@/config/brand';
 import { formatMoney } from '@/lib/money';
 import { PHOTOS } from '@/lib/photos';
 import { Hero } from './hero';
+import { QrScanner } from './qr-scanner';
 
 const rise = { hidden: { opacity: 0, y: 28 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const } } };
 const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.09 } } };
@@ -41,6 +42,8 @@ function useOpenStatus() {
 
 export function Landing() {
   const status = useOpenStatus();
+  const [scan, setScan] = useState<{ open: boolean; picked?: string }>({ open: false });
+  const openScan = (picked?: string) => setScan({ open: true, picked });
   const ticker = [...BRAND.cuisineTicker, ...BRAND.cuisineTicker, ...BRAND.cuisineTicker];
 
   const info: { icon: typeof Clock; label: string; value: string; tone?: string; href?: string }[] = [
@@ -58,11 +61,11 @@ export function Landing() {
           <nav className="flex items-center gap-2 text-sm font-medium">
             <a href="#cuisines" className="hidden rounded-full px-3 py-1.5 hover:bg-white/10 md:block">Cuisines</a>
             <a href="#visit" className="hidden rounded-full px-3 py-1.5 hover:bg-white/10 md:block">Visit</a>
-            <Link href="/qr" className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-1.5 font-semibold text-[#1f2a1f] transition hover:brightness-110"><QrCode className="size-4" /> Table QR</Link>
+            <button type="button" onClick={() => openScan()} className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-1.5 font-semibold text-[#1f2a1f] transition hover:brightness-110"><QrCode className="size-4" /> Scan QR</button>
           </nav>
         </header>
 
-        <Hero />
+        <Hero onScan={() => openScan()} />
 
         {/* at-a-glance cards, floating over the hero edge */}
         <section className="relative z-10 -mt-24 px-5 sm:px-8 lg:px-14">
@@ -106,7 +109,7 @@ export function Landing() {
             {CUISINES.map((c) => (
               <motion.li key={c.slug} variants={rise}>
                 <motion.div whileHover={{ y: -8 }} transition={{ type: 'spring', stiffness: 300, damping: 22 }} className="h-full">
-                  <Link href={`/qr?item=${c.slug}`} className="group flex h-full flex-col overflow-hidden rounded-3xl border bg-card shadow-[0_2px_12px_rgb(60_40_20/0.06)] transition-shadow hover:shadow-[0_20px_44px_rgb(60_40_20/0.18)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+                  <button type="button" onClick={() => openScan(c.name)} className="group flex h-full w-full flex-col text-left overflow-hidden rounded-3xl border bg-card shadow-[0_2px_12px_rgb(60_40_20/0.06)] transition-shadow hover:shadow-[0_20px_44px_rgb(60_40_20/0.18)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
                     <span className="relative block overflow-hidden">
                       <Img src={PHOTOS[c.photo]} alt={`${c.name} food`} className="aspect-[4/3] w-full transition duration-700 group-hover:scale-105" sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 340px" />
                       <span className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/60 to-transparent" />
@@ -119,7 +122,7 @@ export function Landing() {
                       </span>
                       <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-sm font-bold text-primary">Order this <ArrowRight className="size-4 transition group-hover:translate-x-1" /></span>
                     </span>
-                  </Link>
+                  </button>
                 </motion.div>
               </motion.li>
             ))}
@@ -143,7 +146,7 @@ export function Landing() {
               ))}
             </motion.ol>
             <motion.div {...inView} variants={rise} className="mt-10">
-              <Link href="/qr" className="inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3.5 font-bold text-[#1f2a1f] transition hover:brightness-110">See table QR codes <ArrowRight className="size-4" /></Link>
+              <button type="button" onClick={() => openScan()} className="inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3.5 font-bold text-[#1f2a1f] transition hover:brightness-110"><QrCode className="size-5" /> Scan your table&apos;s QR <ArrowRight className="size-4" /></button>
             </motion.div>
           </div>
         </section>
@@ -193,10 +196,11 @@ export function Landing() {
           <div className="mx-auto flex max-w-[88rem] flex-wrap items-center justify-between gap-4 text-sm">
             <span className="font-display text-lg font-semibold text-[#faf7f2]">{BRAND.name}</span>
             <span>{BRAND.address.join(', ')} · <a href={BRAND.phoneHref} className="underline-offset-4 hover:underline">{BRAND.phone}</a></span>
-            <span>© {new Date().getFullYear()} {BRAND.name} · <Link href="/auth/login" className="underline-offset-4 hover:underline">Staff sign in</Link></span>
+            <span>© {new Date().getFullYear()} {BRAND.name} · <Link href="/qr" className="underline-offset-4 hover:underline">Print table QRs</Link> · <Link href="/auth/login" className="underline-offset-4 hover:underline">Staff sign in</Link></span>
           </div>
         </footer>
       </main>
+      <QrScanner open={scan.open} picked={scan.picked} onClose={() => setScan({ open: false })} />
     </MotionConfig>
   );
 }
