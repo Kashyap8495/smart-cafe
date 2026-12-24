@@ -3,10 +3,10 @@ import { Providers } from '@/components/shared/providers';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: { default: 'The Daily Brew Café', template: '%s · The Daily Brew' },
-  description: 'QR ordering and café management',
-  applicationName: 'Smart Cafe',
-  appleWebApp: { capable: true, title: 'Smart Cafe' },
+  title: { default: 'Smokey Chilly · Vesu, Surat', template: '%s · Smokey Chilly' },
+  description: 'Smokey Chilly in Vesu, Surat. North Indian, Chinese, Italian and Mexican, ordered from your table by QR code.',
+  applicationName: 'Smokey Chilly',
+  appleWebApp: { capable: true, title: 'Smokey Chilly' },
   icons: { icon: '/icons/icon.svg', apple: '/icons/icon-192.png' },
 };
 

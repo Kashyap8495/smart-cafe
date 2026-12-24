@@ -124,3 +124,16 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Image loading shimmer: a light band sweeping across the placeholder. */
+.shimmer {
+  background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.55) 50%, transparent 80%) 0 0 / 200% 100% no-repeat, var(--muted);
+  animation: shimmer 1.4s linear infinite;
+}
+@keyframes shimmer {
+  from { background-position: 200% 0, 0 0; }
+  to { background-position: -100% 0, 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shimmer { animation: none; }
+}

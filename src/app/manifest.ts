@@ -2,8 +2,8 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'The Daily Brew Café',
-    short_name: 'Daily Brew',
+    name: 'Smokey Chilly',
+    short_name: 'Smokey Chilly',
     description: 'Order at your table and run the café',
     start_url: '/',
     display: 'standalone',

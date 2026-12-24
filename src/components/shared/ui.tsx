@@ -2,7 +2,7 @@
 
 /** Small building blocks shared by every surface. */
 import Image from 'next/image';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { AlertTriangle, Inbox, Loader2 } from 'lucide-react';
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
@@ -12,21 +12,27 @@ import { cn } from '@/lib/utils';
 
 export function Img({ src, alt, className, sizes = '200px', priority }: { src: string | null | undefined; alt: string; className?: string; sizes?: string; priority?: boolean }) {
   const [failed, setFailed] = useState<string | null>(null);
-  const [loaded, setLoaded] = useState(false);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const bad = !src || failed === src;
+  const current = bad ? '/demo/fallback.svg' : src;
+  const loaded = loadedSrc === current;
+  // A cached or server-rendered image can finish loading before React attaches onLoad, so check on mount too.
+  const ref = useCallback((el: HTMLImageElement | null) => { if (el?.complete && el.naturalWidth > 0) setLoadedSrc(current); }, [current]);
   return (
-    <span className={cn('relative block overflow-hidden bg-muted', !loaded && !bad && 'animate-pulse', className)}>
+    <span className={cn('relative block overflow-hidden bg-muted', className)}>
       <Image
-        src={bad ? '/demo/fallback.svg' : src}
+        ref={ref}
+        src={current}
         alt={alt}
         fill
         sizes={sizes}
         priority={priority}
         unoptimized={bad || src?.startsWith('https://')}
-        className="object-cover"
-        onLoad={() => setLoaded(true)}
+        className={cn('object-cover transition-opacity duration-500', loaded ? 'opacity-100' : 'opacity-0')}
+        onLoad={() => setLoadedSrc(current)}
         onError={() => setFailed(src ?? null)}
       />
+      {!loaded && <span aria-hidden className="shimmer absolute inset-0" />}
     </span>
   );
 }

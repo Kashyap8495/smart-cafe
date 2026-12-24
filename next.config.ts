@@ -11,7 +11,7 @@ const config: NextConfig = {
   output: process.env.NEXT_OUTPUT === 'standalone' ? 'standalone' : undefined,
   serverExternalPackages: ['sequelize', 'pg', 'pg-hstore', 'exceljs', 'sharp'],
   poweredByHeader: false,
-  images: { formats: ['image/avif', 'image/webp'], localPatterns: [{ pathname: '/demo/**' }, { pathname: '/api/v1/files/**' }] },
+  images: { formats: ['image/avif', 'image/webp'], localPatterns: [{ pathname: '/demo/**' }, { pathname: '/photos/**' }, { pathname: '/api/v1/files/**' }] },
   async headers() {
     return [
       { source: '/(.*)', headers: securityHeaders },
