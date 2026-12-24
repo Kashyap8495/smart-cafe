@@ -44,7 +44,7 @@ export function QrBoard({ cafeName, tables, picked }: { cafeName: string; tables
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element -- generated data URL */}
                   <img src={t.qr} alt={`QR code for ${t.name}`} width={180} height={180} className="aspect-square w-full max-w-44 rounded-lg border bg-white p-1" />
-                  <span className="font-display text-xl font-semibold text-secondary">{t.name}</span>
+                  <span className="rounded-full bg-primary px-5 py-1.5 font-display text-lg font-semibold tracking-wide text-primary-foreground shadow-sm">{t.name}</span>
                   <span className="text-xs text-muted-foreground">Seats {t.seats} · tap to open</span>
                 </motion.a>
               </motion.li>
