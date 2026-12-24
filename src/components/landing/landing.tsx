@@ -39,7 +39,7 @@ function useOpenStatus() {
   return status;
 }
 
-export function Landing({ dashboardHref }: { dashboardHref: string | null }) {
+export function Landing() {
   const status = useOpenStatus();
   const ticker = [...BRAND.cuisineTicker, ...BRAND.cuisineTicker, ...BRAND.cuisineTicker];
 
@@ -193,7 +193,7 @@ export function Landing({ dashboardHref }: { dashboardHref: string | null }) {
           <div className="mx-auto flex max-w-[88rem] flex-wrap items-center justify-between gap-4 text-sm">
             <span className="font-display text-lg font-semibold text-[#faf7f2]">{BRAND.name}</span>
             <span>{BRAND.address.join(', ')} · <a href={BRAND.phoneHref} className="underline-offset-4 hover:underline">{BRAND.phone}</a></span>
-            <span>© {new Date().getFullYear()} {BRAND.name} · <Link href={dashboardHref ?? '/auth/login'} className="underline-offset-4 hover:underline">{dashboardHref ? 'Dashboard' : 'Staff sign in'}</Link></span>
+            <span>© {new Date().getFullYear()} {BRAND.name} · <Link href="/auth/login" className="underline-offset-4 hover:underline">Staff sign in</Link></span>
           </div>
         </footer>
       </main>

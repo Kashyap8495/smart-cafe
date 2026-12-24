@@ -137,3 +137,14 @@
 @media (prefers-reduced-motion: reduce) {
   .shimmer { animation: none; }
 }
+
+/* Smoke wisps on the brand loader. */
+.loader-smoke { animation: loader-smoke 2.2s ease-out infinite; opacity: 0; }
+@keyframes loader-smoke {
+  0% { transform: translateY(8px) scaleY(0.5); opacity: 0; }
+  30% { opacity: 0.8; }
+  100% { transform: translateY(-18px) scaleY(1.3); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader-smoke { animation: none; opacity: 0.4; }
+}

@@ -6,7 +6,7 @@ import { useCallback, useState } from 'react';
 import { AlertTriangle, Inbox, Loader2 } from 'lucide-react';
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { BrandSpinner } from '@/components/shared/brand-loader';
 import { STATUS_LABEL } from '@/lib/status';
 import { cn } from '@/lib/utils';
 
@@ -84,14 +84,9 @@ export function ErrorState({ error, retry }: { error: unknown; retry?: () => voi
   return <Empty icon={AlertTriangle} title="Could not load this" hint={(error as Error)?.message} action={retry && <Button variant="outline" onClick={retry}>Try again</Button>} />;
 }
 
-export function Loading({ rows = 4, className }: { rows?: number; className?: string }) {
-  return (
-    <div className={cn('space-y-3 p-4', className)} aria-busy="true" aria-label="Loading">
-      {Array.from({ length: rows }, (_, i) => (
-        <Skeleton key={i} className="h-14 w-full" />
-      ))}
-    </div>
-  );
+/** In-page loading state (lists, panels). Branded spinner instead of grey placeholder bars. */
+export function Loading({ className }: { rows?: number; className?: string }) {
+  return <BrandSpinner className={className} />;
 }
 
 export function Busy({ busy, children, ...props }: React.ComponentProps<typeof Button> & { busy?: boolean }) {

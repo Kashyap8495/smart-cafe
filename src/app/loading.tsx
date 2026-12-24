@@ -1,5 +1,5 @@
-import { Loading } from '@/components/shared/ui';
+import { BrandLoader } from '@/components/shared/brand-loader';
 
 export default function AppLoading() {
-  return <Loading rows={5} className="mx-auto max-w-3xl" />;
+  return <BrandLoader />;
 }

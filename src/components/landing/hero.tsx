@@ -11,7 +11,7 @@ const rise = { hidden: { opacity: 0, y: 30 }, show: { opacity: 1, y: 0, transiti
 const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.1, delayChildren: 0.15 } } };
 
 /** A real photo in a round frame that springs in and then drifts. */
-function Photo({ src, alt, label, className, delay, drift, position = 'center' }: { src: string; alt: string; label: string; className: string; delay: number; drift: number; position?: string }) {
+function Photo({ src, alt, label, className, delay, drift, position = 'center', priority = false }: { priority?: boolean; src: string; alt: string; label: string; className: string; delay: number; drift: number; position?: string }) {
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.4, rotate: -30 }}
@@ -21,7 +21,7 @@ function Photo({ src, alt, label, className, delay, drift, position = 'center' }
     >
       <motion.div animate={{ y: [0, drift, 0] }} transition={{ duration: 6 + delay, repeat: Infinity, ease: 'easeInOut' }} className="relative size-full">
         <span className="relative block size-full overflow-hidden rounded-full border-[6px] border-[#faf7f2] shadow-[0_24px_44px_rgba(0,0,0,0.55)]">
-          <Image src={src} alt={alt} fill sizes="(max-width: 1024px) 60vw, 380px" className="object-cover" style={{ objectPosition: position }} priority />
+          <Image src={src} alt={alt} fill sizes="(max-width: 1024px) 60vw, 380px" className="object-cover" style={{ objectPosition: position }} priority={priority} />
         </span>
         <span className="absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#faf7f2] px-3 py-1 text-xs font-bold text-[#6b4226] shadow-md">{label}</span>
       </motion.div>
@@ -66,7 +66,7 @@ export function Hero() {
 
         {/* floating real food photos */}
         <motion.div style={{ y: sceneY }} className="relative mx-auto aspect-square w-full max-w-[min(44rem,74svh)]">
-          <Photo src={PHOTOS.indian} alt="Paneer with butter naan and vegetables" label="North Indian" className="left-[8%] top-[14%] size-[56%]" delay={0.2} drift={-8} position="60% 50%" />
+          <Photo src={PHOTOS.indian} alt="Paneer with butter naan and vegetables" priority label="North Indian" className="left-[8%] top-[14%] size-[56%]" delay={0.2} drift={-8} position="60% 50%" />
           <Photo src={PHOTOS.pizza} alt="Margherita pizza with fresh basil" label="Italian" className="right-[0%] top-[0%] size-[36%]" delay={0.5} drift={10} position="50% 50%" />
           <Photo src={PHOTOS.chinese} alt="Stir-fried noodles with spring onion" label="Chinese" className="bottom-[4%] right-[4%] size-[40%]" delay={0.75} drift={-12} position="50% 50%" />
           <Photo src={PHOTOS.mexican} alt="Tacos, chips, salsa and guacamole" label="Mexican" className="bottom-[0%] left-[4%] size-[32%]" delay={1} drift={9} position="50% 38%" />
