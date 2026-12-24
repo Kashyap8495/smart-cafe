@@ -1,14 +1,14 @@
 /** Real photographs (Unsplash License, see public/photos/CREDITS.md), matched to menu items by keyword. */
 export const PHOTOS = {
-  coffee: '/photos/cappuccino.jpg',
-  cold: '/photos/cold-coffee.jpg',
-  pizza: '/photos/pizza.jpg',
-  burger: '/photos/burger.jpg',
-  pasta: '/photos/pasta.jpg',
-  dessert: '/photos/dessert.jpg',
-  indian: '/photos/indian.jpg',
-  chinese: '/photos/chinese.jpg',
-  mexican: '/photos/mexican.jpg',
+  coffee: '/photos/cappuccino.webp',
+  cold: '/photos/cold-coffee.webp',
+  pizza: '/photos/pizza.webp',
+  burger: '/photos/burger.webp',
+  pasta: '/photos/pasta.webp',
+  dessert: '/photos/dessert.webp',
+  indian: '/photos/indian.webp',
+  chinese: '/photos/chinese.webp',
+  mexican: '/photos/mexican.webp',
 } as const;
 
 export type PhotoKey = keyof typeof PHOTOS;

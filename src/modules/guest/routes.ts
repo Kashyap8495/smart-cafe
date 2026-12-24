@@ -7,6 +7,7 @@ import { AppError, conflict, notFound } from '@/lib/errors';
 import { applyCoupon, getBill, reopenBill } from '@/modules/billing/service';
 import { getCafe, openingStatus, publicCafe } from '@/modules/cafe/service';
 import { getMenu } from '@/modules/menu/service';
+import { cached } from '@/lib/ttl-cache';
 import { listOrders } from '@/modules/orders/queries';
 import { createOrder } from '@/modules/orders/service';
 import { cancelPayment, createCashPayment, createOnlinePayment, simulatePayment, verifyOnlinePayment } from '@/modules/payments/service';
@@ -48,7 +49,7 @@ export const guestRoutes = [
     return { guestId: id, tableName: table.name, tableNumber: table.number, cafeId: cafe.id };
   }),
 
-  route('GET', '/public/menu', { summary: 'Cafe branding, opening status, menu and live offers', auth: 'public' }, async () => {
+  route('GET', '/public/menu', { summary: 'Cafe branding, opening status, menu and live offers', auth: 'public' }, () => cached('public-menu', 20_000, async () => {
     const cafe = await getCafe();
     const now = new Date();
     const [menu, status, offers] = await Promise.all([
@@ -66,7 +67,7 @@ export const guestRoutes = [
       paymentSimulation: env().simulationEnabled && !env().razorpayConfigured,
       onlineAvailable: env().razorpayConfigured || env().simulationEnabled,
     };
-  }),
+  })),
 
   route('GET', '/guest/me', { summary: 'Current guest session state', auth: 'guest', allowRevokedGuest: true }, async ({ guest }) => {
     const [table, customer, session, cafe] = await Promise.all([

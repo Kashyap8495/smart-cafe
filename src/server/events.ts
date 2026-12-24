@@ -1,9 +1,12 @@
+import { invalidate } from '@/lib/ttl-cache';
 import { env } from '@/config/env';
 import { db, sql, type Transaction } from '@/database';
 import type { RoleKey } from '@/constants/permissions';
 
 /** Publishes to the realtime server. Call only after the database transaction has committed. */
 export async function publish(rooms: string[], event: string, data: Record<string, unknown> = {}) {
+  // Staff changed the menu or settings: drop cached copies on this instance so they see it immediately.
+  if (event === 'menu:updated') invalidate();
   try {
     await fetch(`${env().SOCKET_INTERNAL_URL}/publish`, {
       method: 'POST',

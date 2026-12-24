@@ -37,7 +37,7 @@ export function Hero({ onScan }: { onScan: () => void }) {
     <section className="relative isolate overflow-hidden bg-[#1d1812] flex min-h-svh items-center px-5 pb-32 pt-24 sm:px-8 lg:px-14 text-[#faf7f2]">
       {/* real café photo, slowly drifting, with a dark wash so the text stays readable */}
       <motion.div aria-hidden style={{ y: bgY }} className="absolute inset-x-0 -top-10 -z-20 h-[120%]">
-        <Image src="/photos/cafe-interior.jpg" alt="" fill priority sizes="100vw" className="scale-110 object-cover object-[50%_65%]" />
+        <Image src="/photos/cafe-interior.webp" alt="" fill priority sizes="100vw" className="scale-110 object-cover object-[50%_65%]" />
       </motion.div>
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-[#14100b]/95 via-[#14100b]/80 to-[#14100b]/35" />
       <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-[#14100b]/80 to-transparent" />

@@ -1,9 +1,10 @@
 import { db, type Transaction } from '@/database';
 import { notFound } from '@/lib/errors';
+import { cached } from '@/lib/ttl-cache';
 import { inWindow, localParts } from '@/lib/time';
 
 /** This release runs a single cafe; every query is still scoped by cafe id so more can be added later. */
-export async function getCafe(transaction?: Transaction) {
+async function loadCafe(transaction?: Transaction) {
   const cafe = await db().Cafes.findOne({ order: [['createdAt', 'ASC']], transaction });
   if (!cafe) throw notFound('Cafe (run the seeders first)');
   const settings = await db().CafeSettings.findOne({ where: { cafeId: cafe.id }, transaction });
@@ -11,7 +12,12 @@ export async function getCafe(transaction?: Transaction) {
   return { id: cafe.id, name: cafe.name, isDemo: cafe.isDemo, settings: settings.get({ plain: true }) };
 }
 
-export type Cafe = Awaited<ReturnType<typeof getCafe>>;
+/** Read on nearly every request but rarely changed, so reads outside a transaction are cached for a few seconds. */
+export function getCafe(transaction?: Transaction) {
+  return transaction ? loadCafe(transaction) : cached('cafe', 15_000, () => loadCafe());
+}
+
+export type Cafe = Awaited<ReturnType<typeof loadCafe>>;
 
 export async function openingStatus(cafe: Cafe, now = new Date()) {
   const local = localParts(now, cafe.settings.timezone);
