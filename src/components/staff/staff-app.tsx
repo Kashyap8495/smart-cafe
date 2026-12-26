@@ -45,6 +45,14 @@ interface Home {
   menu: { categories: MenuCategory[]; items: MenuItem[] } | null;
 }
 
+const TABLE_TONE: Record<string, string> = {
+  available: 'border-t-emerald-600 bg-card',
+  occupied: 'border-t-brand-accent bg-orange-50 dark:bg-orange-950/30',
+  payment_pending: 'border-t-amber-500 bg-amber-50 dark:bg-amber-950/30',
+  cleaning: 'border-t-cyan-600 bg-cyan-50 dark:bg-cyan-950/30',
+  maintenance: 'border-t-stone-400 bg-muted',
+};
+
 const clock = (iso: string) => new Date(iso).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
 
 function NewOrder({ table, menu, onClose, onPlaced }: { table: TableRow; menu: NonNullable<Home['menu']>; onClose: () => void; onPlaced: () => void }) {
@@ -192,10 +200,11 @@ export function StaffApp({ user }: { user: StaffUser }) {
   ] as { key: typeof tab; label: string; icon: React.ElementType; badge: number }[];
 
   return (
-    <div className={cn('mx-auto flex max-w-3xl flex-col', embedded ? 'min-h-[calc(100dvh-6rem)]' : 'min-h-dvh')}>
-      <header className={cn('sticky z-20 flex items-center gap-1 border-b bg-card px-3 py-2', embedded ? 'top-14' : 'top-0')}>
+    <div className={cn('mx-auto flex w-full max-w-6xl flex-col', embedded ? 'min-h-[calc(100dvh-6rem)]' : 'min-h-dvh md:px-3')}>
+      <header className={cn('order-1 flex items-center gap-1 border-b bg-card px-4 py-3 max-md:sticky max-md:z-20 md:rounded-xl md:border', embedded ? 'max-md:top-14' : 'max-md:top-0 md:mt-3')}>
         <div className="flex-1">
-          <h1 className="text-lg font-semibold">Floor & service</h1>
+          <h1 className="font-display text-xl font-semibold">Floor & service</h1>
+          <p className="text-sm text-muted-foreground">{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
           {!connected && <p className="flex items-center gap-1 text-xs text-warning"><WifiOff className="size-3" /> Reconnecting…</p>}
         </div>
         {user.permissions.includes('kitchen.view') && <Button asChild variant="ghost" size="icon" aria-label="Kitchen monitor"><Link href="/kitchen"><ChefHat /></Link></Button>}
@@ -208,7 +217,7 @@ export function StaffApp({ user }: { user: StaffUser }) {
         )}
       </header>
 
-      <Content className="flex-1 p-3">
+      <Content className="order-2 flex-1 py-3 max-md:px-3 md:order-3">
         {q.isLoading ? <Loading rows={6} /> : q.error || !data ? <ErrorState error={q.error} retry={() => q.refetch()} /> : (
           <>
             {tab === 'tables' && (
@@ -216,14 +225,27 @@ export function StaffApp({ user }: { user: StaffUser }) {
                 {assigned && (
                   <label className="mb-2 flex items-center gap-2 text-sm"><input type="checkbox" checked={mineOnly} onChange={(e) => setMineOnly(e.target.checked)} /> Only my tables</label>
                 )}
-                <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                <dl className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {[
+                    { label: 'Free tables', value: data.tables.filter((t) => t.isActive && t.status === 'available').length, tone: 'text-success' },
+                    { label: 'Occupied', value: data.tables.filter((t) => t.isActive && t.status === 'occupied').length, tone: 'text-brand-secondary dark:text-brand-accent' },
+                    { label: 'Waiting to pay', value: data.tables.filter((t) => t.isActive && t.status === 'payment_pending').length, tone: 'text-warning' },
+                    { label: 'Items ready', value: ready, tone: 'text-success' },
+                  ].map((stat) => (
+                    <div key={stat.label} className="flex flex-col-reverse rounded-xl border bg-card px-4 py-3">
+                      <dt className="text-sm text-muted-foreground">{stat.label}</dt>
+                      <dd className={cn('font-display text-2xl font-semibold', stat.tone)}>{stat.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                   {data.tables.filter((t) => t.isActive && (!mineOnly || t.mine)).map((t) => (
                     <li key={t.id}>
-                      <button onClick={() => setSelected(t.id)} className={cn('w-full rounded-xl border-2 bg-card p-3 text-left', t.status === 'occupied' && 'border-brand-accent', t.status === 'payment_pending' && 'border-warning', t.status === 'cleaning' && 'border-cyan-600')}>
-                        <span className="flex items-center justify-between"><strong>{t.name}</strong>{t.mine && <span className="text-[10px] font-bold uppercase text-brand-accent">Mine</span>}</span>
+                      <button onClick={() => setSelected(t.id)} className={cn('flex h-full min-h-32 w-full flex-col items-start gap-1.5 rounded-xl border border-t-4 p-3 text-left transition-shadow hover:shadow-md', TABLE_TONE[t.status] ?? 'bg-card')}>
+                        <span className="flex w-full items-center justify-between gap-1"><strong className="text-lg">{t.name}</strong>{t.mine && <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">Mine</span>}</span>
                         <StatusBadge status={t.sessionStatus === 'paid' ? 'paid' : t.status} />
-                        <span className="mt-1 block text-sm text-muted-foreground">{t.sessionId ? formatMoney(t.runningTotal) : `${t.capacity} seats`}</span>
-                        {!!t.readyItems && <span className="block text-sm font-bold text-success">{t.readyItems} ready to serve</span>}
+                        <span className={cn('mt-auto', t.sessionId ? 'text-lg font-semibold' : 'text-sm text-muted-foreground')}>{t.sessionId ? formatMoney(t.runningTotal) : `${t.capacity} seats`}</span>
+                        {!!t.readyItems && <span className="rounded-md bg-success px-2 py-0.5 text-xs font-bold text-white">{t.readyItems} ready to serve</span>}
                       </button>
                     </li>
                   ))}
@@ -232,7 +254,7 @@ export function StaffApp({ user }: { user: StaffUser }) {
             )}
 
             {tab === 'orders' && (
-              <ul className="space-y-2">
+              <ul className="grid items-start gap-3 lg:grid-cols-2">
                 {[...data.orders].sort((a, b) => Number(b.items.some((i) => i.status === 'ready')) - Number(a.items.some((i) => i.status === 'ready'))).map((o) => {
                   const readyItems = o.items.filter((i) => i.status === 'ready');
                   return (
@@ -253,12 +275,12 @@ export function StaffApp({ user }: { user: StaffUser }) {
                     </li>
                   );
                 })}
-                {!data.orders.length && <Empty title="No orders in progress" />}
+                {!data.orders.length && <li className="col-span-full rounded-xl border bg-card"><Empty title="No orders in progress" /></li>}
               </ul>
             )}
 
             {tab === 'requests' && (
-              <ul className="space-y-2">
+              <ul className="grid items-start gap-3 lg:grid-cols-2">
                 {data.requests.map((r) => (
                   <li key={r.id} className="rounded-xl border bg-card p-3">
                     <div className="flex justify-between"><strong>{r.tableName}: {REQUEST_LABEL[r.type]}</strong><StatusBadge status={r.status} /></div>
@@ -270,18 +292,18 @@ export function StaffApp({ user }: { user: StaffUser }) {
                     </div>
                   </li>
                 ))}
-                {!data.requests.length && <Empty title="No service requests" />}
+                {!data.requests.length && <li className="col-span-full rounded-xl border bg-card"><Empty title="No service requests" /></li>}
               </ul>
             )}
 
             {tab === 'cash' && (
-              <ul className="space-y-3">
+              <ul className="grid items-start gap-3 lg:grid-cols-2">
                 {data.cash.map((c) => (
                   <li key={c.id} className="rounded-xl border bg-card p-3">
                     <BillManager sessionId={c.sessionId} permissions={user.permissions} />
                   </li>
                 ))}
-                {!data.cash.length && <Empty title="No cash payments waiting" />}
+                {!data.cash.length && <li className="col-span-full rounded-xl border bg-card"><Empty title="No cash payments waiting" /></li>}
               </ul>
             )}
 
@@ -300,13 +322,13 @@ export function StaffApp({ user }: { user: StaffUser }) {
         )}
       </Content>
 
-      <nav aria-label="Staff sections" className="safe-bottom sticky bottom-0 z-20 border-t bg-card">
-        <div className="mx-auto flex max-w-3xl">
+      <nav aria-label="Staff sections" className={cn('safe-bottom sticky bottom-0 z-20 order-3 border-t bg-card md:order-2 md:mt-3 md:rounded-xl md:border md:p-1', embedded ? 'md:static' : 'md:top-0')}>
+        <div className="flex gap-1">
           {tabs.map((t) => (
-            <button key={t.key} onClick={() => setTab(t.key)} aria-current={tab === t.key ? 'page' : undefined} className={cn('relative flex flex-1 flex-col items-center gap-0.5 py-2 text-xs font-medium text-muted-foreground', tab === t.key && 'text-primary')}>
+            <button key={t.key} onClick={() => setTab(t.key)} aria-current={tab === t.key ? 'page' : undefined} className={cn('relative flex flex-1 flex-col items-center gap-0.5 rounded-lg py-2 text-xs font-medium text-muted-foreground md:flex-row md:justify-center md:gap-2 md:text-sm md:hover:bg-accent', tab === t.key && 'text-primary md:bg-primary md:text-primary-foreground md:hover:bg-primary')}>
               <t.icon className="size-5" />
               {t.label}
-              {t.badge > 0 && <span className="absolute right-[22%] top-1 min-w-4 rounded-full bg-destructive px-1 text-[10px] font-bold text-white">{t.badge}</span>}
+              {t.badge > 0 && <span className="absolute right-[22%] top-1 min-w-4 rounded-full bg-destructive px-1 text-[10px] font-bold text-white md:static">{t.badge}</span>}
             </button>
           ))}
         </div>

@@ -24,11 +24,11 @@ interface Board {
 }
 
 const COLUMNS = [
-  { key: 'placed', title: 'New', accent: 'border-sky-400' },
-  { key: 'accepted', title: 'Accepted', accent: 'border-indigo-400' },
-  { key: 'preparing', title: 'Preparing', accent: 'border-amber-400' },
-  { key: 'ready', title: 'Ready', accent: 'border-emerald-400' },
-  { key: 'done', title: 'Completed', accent: 'border-zinc-600' },
+  { key: 'placed', title: 'New', accent: 'border-sky-500' },
+  { key: 'accepted', title: 'Accepted', accent: 'border-indigo-500' },
+  { key: 'preparing', title: 'Preparing', accent: 'border-amber-500' },
+  { key: 'ready', title: 'Ready', accent: 'border-emerald-600' },
+  { key: 'done', title: 'Completed', accent: 'border-stone-400' },
 ] as const;
 const NEXT: Record<string, { to: string; label: string }> = {
   placed: { to: 'accepted', label: 'Accept' },
@@ -103,9 +103,9 @@ export function KitchenBoard({ user }: { user: StaffUser }) {
   });
 
   return (
-    <div className={cn('dark bg-zinc-950 text-zinc-50', embedded ? 'min-h-[calc(100dvh-6rem)] rounded-xl' : 'min-h-dvh')}>
-      <header className={cn('sticky z-20 flex flex-wrap items-center gap-2 border-b border-zinc-800 bg-zinc-950/95 px-3 py-2', embedded ? 'top-14 rounded-t-xl' : 'top-0')}>
-        <h1 className="mr-2 text-xl font-bold">Kitchen</h1>
+    <div className={cn('bg-background text-foreground', embedded ? 'min-h-[calc(100dvh-6rem)]' : 'min-h-dvh')}>
+      <header className={cn('sticky z-20 flex flex-wrap items-center gap-2 border bg-card px-3 py-2', embedded ? 'top-14 rounded-xl' : 'top-0')}>
+        <h1 className="mr-2 font-display text-xl font-semibold">Kitchen</h1>
         <NativeSelect aria-label="Kitchen section" value={sectionId} onChange={(e) => setSectionId(e.target.value)}>
           <option value="">All sections</option>
           {q.data?.sections.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
@@ -115,19 +115,19 @@ export function KitchenBoard({ user }: { user: StaffUser }) {
         </Button>
         <Button variant="outline" onClick={() => setAvailability(true)}><Utensils /> Item availability</Button>
         <span className="flex-1" />
-        <span className={cn('flex items-center gap-1.5 text-sm font-semibold', connected ? 'text-emerald-400' : 'text-amber-400')} role="status">
+        <span className={cn('flex items-center gap-1.5 text-sm font-semibold', connected ? 'text-success' : 'text-warning')} role="status">
           {connected ? <Wifi className="size-4" /> : <WifiOff className="size-4" />} {connected ? 'Live' : 'Reconnecting, refreshing every 5s'}
         </span>
         {!embedded && <UserMenu user={user} />}
       </header>
 
       {q.isLoading ? <Loading rows={5} /> : q.error ? <ErrorState error={q.error} retry={() => q.refetch()} /> : (
-        <div className="grid auto-cols-[minmax(270px,1fr)] grid-flow-col gap-3 overflow-x-auto p-3">
+        <div className="grid auto-cols-[minmax(250px,1fr)] grid-flow-col gap-3 overflow-x-auto py-3">
           {COLUMNS.map((column) => {
             const list = tickets.filter((t) => t.column === column.key && t.items.length);
             return (
-              <section key={column.key} aria-label={column.title} className="min-h-[60dvh] rounded-xl bg-zinc-900/60 p-2">
-                <h2 className={cn('mb-2 flex justify-between border-b-4 pb-1 text-base font-bold uppercase', column.accent)}>
+              <section key={column.key} aria-label={column.title} className="min-h-[60dvh] rounded-xl bg-muted p-2">
+                <h2 className={cn('mb-2 flex justify-between border-b-4 pb-1 text-base font-bold', column.accent)}>
                   {column.title} <span>{list.length}</span>
                 </h2>
                 <ul className="space-y-2">
@@ -135,40 +135,40 @@ export function KitchenBoard({ user }: { user: StaffUser }) {
                     const minutes = minutesSince(order.createdAt, now);
                     const late = column.key !== 'done' && column.key !== 'ready' && minutes >= (q.data?.delayedMinutes ?? 20);
                     return (
-                      <li key={order.id} data-order={order.orderNumber} className={cn('rounded-lg border-2 bg-zinc-900 p-3', late ? 'border-red-500 bg-red-950/50' : order.priority ? 'border-amber-400' : 'border-zinc-700')}>
+                      <li key={order.id} data-order={order.orderNumber} className={cn('rounded-lg border-2 bg-card p-3 shadow-sm', late ? 'border-red-500 bg-red-50 dark:bg-red-950/40' : order.priority ? 'border-amber-500' : 'border-border')}>
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <p className="text-2xl font-black leading-none">{order.tableName}</p>
-                            <p className="text-sm text-zinc-400">#{order.orderNumber}</p>
+                            <p className="text-xl font-bold leading-tight">{order.tableName}</p>
+                            <p className="text-sm text-muted-foreground">#{order.orderNumber}</p>
                           </div>
                           <div className="text-right">
                             {column.key !== 'done' && (
-                              <p className={cn('flex items-center justify-end gap-1 text-lg font-bold', late && 'text-red-400')}>
+                              <p className={cn('flex items-center justify-end gap-1 text-lg font-bold', late && 'text-destructive')}>
                                 <Clock className="size-4" /> {minutes}m {late && <span className="text-xs uppercase">late</span>}
                               </p>
                             )}
                             {operate && column.key !== 'done' && (
-                              <button className={cn('mt-1 inline-flex items-center gap-1 text-xs', order.priority ? 'text-amber-400' : 'text-zinc-500')} aria-pressed={order.priority} onClick={() => run(() => api(`/orders/${order.id}`, { method: 'PATCH', body: { priority: !order.priority } }))}>
+                              <button className={cn('mt-1 inline-flex items-center gap-1 text-xs', order.priority ? 'text-warning' : 'text-muted-foreground')} aria-pressed={order.priority} onClick={() => run(() => api(`/orders/${order.id}`, { method: 'PATCH', body: { priority: !order.priority } }))}>
                                 <Star className={cn('size-3.5', order.priority && 'fill-current')} /> Priority
                               </button>
                             )}
                           </div>
                         </div>
-                        {order.notes && <p className="mt-2 rounded bg-amber-400/15 px-2 py-1 text-sm font-medium text-amber-200">{order.notes}</p>}
-                        <ul className="mt-2 divide-y divide-zinc-800">
+                        {order.notes && <p className="mt-2 rounded bg-amber-100 px-2 py-1 text-sm font-medium text-amber-900">{order.notes}</p>}
+                        <ul className="mt-2 divide-y">
                           {items.map((i) => (
                             <li key={i.id} className="py-1.5">
                               <div className="flex items-start justify-between gap-2">
-                                <p className={cn('text-base font-semibold', ['cancelled', 'rejected'].includes(i.status) && 'text-zinc-500 line-through')}>
-                                  {i.quantity}× {i.name}{i.variantName && <span className="font-normal text-zinc-300"> ({i.variantName})</span>}
+                                <p className={cn('text-base font-semibold', ['cancelled', 'rejected'].includes(i.status) && 'text-muted-foreground line-through')}>
+                                  {i.quantity}× {i.name}{i.variantName && <span className="font-normal text-muted-foreground"> ({i.variantName})</span>}
                                 </p>
                                 <StatusBadge status={i.status} />
                               </div>
-                              {i.addons.length > 0 && <p className="text-sm text-zinc-300">+ {i.addons.map((a) => a.name).join(', ')}</p>}
-                              {i.instructions && <p className="flex items-center gap-1 text-sm font-semibold text-amber-300"><Flag className="size-3.5" /> {i.instructions}</p>}
-                              {i.cancelReason && <p className="text-xs text-red-300">{i.cancelReason}</p>}
+                              {i.addons.length > 0 && <p className="text-sm text-muted-foreground">+ {i.addons.map((a) => a.name).join(', ')}</p>}
+                              {i.instructions && <p className="flex items-center gap-1 text-sm font-semibold text-warning"><Flag className="size-3.5" /> {i.instructions}</p>}
+                              {i.cancelReason && <p className="text-xs text-destructive">{i.cancelReason}</p>}
                               {operate && NEXT[i.status] && items.filter((x) => x.status in RANK).length > 1 && (
-                                <button className="mt-1 text-xs font-semibold text-sky-300 underline" onClick={() => move(order, NEXT[i.status].to, [i])}>{i.status === 'ready' ? 'Complete' : NEXT[i.status].label} this item</button>
+                                <button className="mt-1 text-xs font-semibold text-primary underline" onClick={() => move(order, NEXT[i.status].to, [i])}>{i.status === 'ready' ? 'Complete' : NEXT[i.status].label} this item</button>
                               )}
                             </li>
                           ))}
@@ -182,7 +182,7 @@ export function KitchenBoard({ user }: { user: StaffUser }) {
                           </div>
                         )}
                         {operate && (column.key === 'accepted' || column.key === 'preparing') && (
-                          <label className="mt-2 flex items-center justify-between text-xs text-zinc-400">
+                          <label className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
                             Estimated minutes
                             <NativeSelect aria-label="Estimated preparation minutes" className="h-8" value={order.estimatedMinutes} onChange={(e) => run(() => api(`/orders/${order.id}`, { method: 'PATCH', body: { estimatedMinutes: Number(e.target.value) } }))}>
                               {[...new Set([5, 10, 15, 20, 25, 30, 45, 60, order.estimatedMinutes])].sort((a, b) => a - b).map((m) => <option key={m} value={m}>{m}</option>)}
@@ -192,7 +192,7 @@ export function KitchenBoard({ user }: { user: StaffUser }) {
                       </li>
                     );
                   })}
-                  {!list.length && <li className="py-8 text-center text-sm text-zinc-500">Nothing here</li>}
+                  {!list.length && <li className="py-8 text-center text-sm text-muted-foreground">Nothing here</li>}
                 </ul>
               </section>
             );
