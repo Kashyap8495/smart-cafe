@@ -75,7 +75,7 @@ Access: guest · Limit: 15 per 60s
 
 Body
 ```json
-{"type":"object","properties":{"items":{"minItems":1,"maxItems":40,"type":"array","items":{"type":"object","properties":{"menuItemId":{"type":"string","format":"uuid","pattern":"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"},"variantId":{"anyOf":[{"type":"string","format":"uuid","pattern":"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"},{"type":"null"}]},"addonIds":{"default":[],"maxItems":20,"type":"array","items":{"type":"string","format":"uuid","pattern":"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}},"quantity":{"type":"integer","minimum":1,"maximum":20},"instructions":{"default":"","type":"string","maxLength":200}},"required":["menuItemId","quantity"]}},"notes":{"default":"","type":"string","maxLength":200},"idempotencyKey":{"type":"string","format":"uuid","pattern":"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"},"joinCode":{"type":"string","pattern":"^\\d{4}$"}},"required":["items","idempotencyKey"]}
+{"type":"object","properties":{"items":{"minItems":1,"maxItems":40,"type":"array","items":{"type":"object","properties":{"menuItemId":{"type":"string","format":"uuid","pattern":"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"},"variantId":{"anyOf":[{"type":"string","format":"uuid","pattern":"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"},{"type":"null"}]},"addonIds":{"default":[],"maxItems":20,"type":"array","items":{"type":"string","format":"uuid","pattern":"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}},"quantity":{"type":"integer","minimum":1,"maximum":20},"instructions":{"default":"","type":"string","maxLength":200}},"required":["menuItemId","quantity"]}},"notes":{"default":"","type":"string","maxLength":200},"idempotencyKey":{"type":"string","format":"uuid","pattern":"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}},"required":["items","idempotencyKey"]}
 ```
 
 ### GET /guest/orders
@@ -177,7 +177,7 @@ Access: guest · Limit: 12 per 60s
 
 Body
 ```json
-{"type":"object","properties":{"type":{"type":"string","enum":["call_staff","water","tissue","cutlery","cleaning","bill","other"]},"note":{"default":"","type":"string","maxLength":150},"joinCode":{"type":"string","pattern":"^\\d{4}$"}},"required":["type"]}
+{"type":"object","properties":{"type":{"type":"string","enum":["call_staff","water","tissue","cutlery","cleaning","bill","other"]},"note":{"default":"","type":"string","maxLength":150}},"required":["type"]}
 ```
 
 ### POST /guest/requests/:id/cancel
@@ -185,17 +185,6 @@ Body
 Cancel a pending request
 
 Access: guest
-
-### POST /guest/join
-
-Join an activated table with its code
-
-Access: guest · Limit: 6 per 300s
-
-Body
-```json
-{"type":"object","properties":{"joinCode":{"type":"string","pattern":"^\\d{4}$"}},"required":["joinCode"]}
-```
 
 ### POST /guest/feedback
 
@@ -389,17 +378,6 @@ Body
 ```
 
 ## sessions
-
-### POST /sessions/activate
-
-Activate a table and get its join code
-
-Access: staff · Permission: tables.service, tables.manage
-
-Body
-```json
-{"type":"object","properties":{"tableId":{"type":"string","format":"uuid","pattern":"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}},"required":["tableId"]}
-```
 
 ### GET /sessions/:id/bill
 
@@ -757,7 +735,7 @@ Access: staff · Permission: settings.manage
 
 Body
 ```json
-{"type":"object","properties":{"name":{"type":"string","minLength":2,"maxLength":80},"tagline":{"type":"string","maxLength":140},"description":{"type":"string","maxLength":600},"welcomeMessage":{"type":"string","maxLength":160},"logoUrl":{"anyOf":[{"type":"string","maxLength":400,"pattern":"^(\\/demo\\/|\\/api\\/v1\\/files\\/images\\/|https:\\/\\/)"},{"type":"null"}]},"coverUrl":{"anyOf":[{"type":"string","maxLength":400,"pattern":"^(\\/demo\\/|\\/api\\/v1\\/files\\/images\\/|https:\\/\\/)"},{"type":"null"}]},"address":{"type":"string","maxLength":200},"city":{"type":"string","maxLength":60},"state":{"type":"string","maxLength":60},"phone":{"type":"string","maxLength":30},"email":{"anyOf":[{"type":"string","format":"email","pattern":"^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"},{"type":"string","const":""}]},"supportInfo":{"type":"string","maxLength":300},"social":{"type":"object","propertyNames":{"type":"string","maxLength":30},"additionalProperties":{"type":"string","maxLength":200}},"currency":{"type":"string","enum":["INR"]},"timezone":{"type":"string"},"orderingEnabled":{"type":"boolean"},"requireSessionActivation":{"type":"boolean"},"minOrderAmount":{"type":"integer","minimum":0,"maximum":9007199254740991},"defaultPrepMinutes":{"type":"integer","minimum":1,"maximum":240},"requestCooldownSeconds":{"type":"integer","minimum":0,"maximum":3600},"delayedOrderMinutes":{"type":"integer","minimum":1,"maximum":240},"guestSessionHours":{"type":"integer","minimum":1,"maximum":24},"taxInclusive":{"type":"boolean"},"cgstBps":{"type":"integer","minimum":0,"maximum":5000},"sgstBps":{"type":"integer","minimum":0,"maximum":5000},"gstin":{"type":"string","maxLength":20},"invoicePrefix":{"type":"string","pattern":"^[A-Z0-9-]{1,10}$"},"billRounding":{"type":"string","enum":["none","nearest_rupee"]},"onlinePaymentEnabled":{"type":"boolean"},"cashPaymentEnabled":{"type":"boolean"},"splitPaymentEnabled":{"type":"boolean"},"kitchenSound":{"type":"boolean"},"staffNotifications":{"type":"boolean"},"customerNotifications":{"type":"boolean"},"lowStockAlerts":{"type":"boolean"},"autoMenuAvailability":{"type":"boolean"},"allowNegativeStock":{"type":"boolean"},"primaryColor":{"type":"string","pattern":"^#[0-9a-fA-F]{6}$"},"secondaryColor":{"type":"string","pattern":"^#[0-9a-fA-F]{6}$"},"accentColor":{"type":"string","pattern":"^#[0-9a-fA-F]{6}$"},"backgroundColor":{"type":"string","pattern":"^#[0-9a-fA-F]{6}$"},"menuLayout":{"type":"string","enum":["grid","list"]},"featuredSections":{"type":"array","items":{"type":"string","enum":["bestsellers","chef","offers","recommended","combos"]}},"bannerText":{"type":"string","maxLength":160},"googleReviewUrl":{"anyOf":[{"type":"string","format":"uri"},{"type":"string","const":""}]},"hours":{"minItems":7,"maxItems":7,"type":"array","items":{"type":"object","properties":{"dayOfWeek":{"type":"integer","minimum":0,"maximum":6},"opensAt":{"type":"string","pattern":"^\\d{2}:\\d{2}(:\\d{2})?$"},"closesAt":{"type":"string","pattern":"^\\d{2}:\\d{2}(:\\d{2})?$"},"isClosed":{"type":"boolean"}},"required":["dayOfWeek","opensAt","closesAt","isClosed"]}},"holidays":{"maxItems":60,"type":"array","items":{"type":"object","properties":{"date":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}$"},"reason":{"type":"string","maxLength":80}},"required":["date","reason"]}}}}
+{"type":"object","properties":{"name":{"type":"string","minLength":2,"maxLength":80},"tagline":{"type":"string","maxLength":140},"description":{"type":"string","maxLength":600},"welcomeMessage":{"type":"string","maxLength":160},"logoUrl":{"anyOf":[{"type":"string","maxLength":400,"pattern":"^(\\/demo\\/|\\/api\\/v1\\/files\\/images\\/|https:\\/\\/)"},{"type":"null"}]},"coverUrl":{"anyOf":[{"type":"string","maxLength":400,"pattern":"^(\\/demo\\/|\\/api\\/v1\\/files\\/images\\/|https:\\/\\/)"},{"type":"null"}]},"address":{"type":"string","maxLength":200},"city":{"type":"string","maxLength":60},"state":{"type":"string","maxLength":60},"phone":{"type":"string","maxLength":30},"email":{"anyOf":[{"type":"string","format":"email","pattern":"^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"},{"type":"string","const":""}]},"supportInfo":{"type":"string","maxLength":300},"social":{"type":"object","propertyNames":{"type":"string","maxLength":30},"additionalProperties":{"type":"string","maxLength":200}},"currency":{"type":"string","enum":["INR"]},"timezone":{"type":"string"},"orderingEnabled":{"type":"boolean"},"minOrderAmount":{"type":"integer","minimum":0,"maximum":9007199254740991},"defaultPrepMinutes":{"type":"integer","minimum":1,"maximum":240},"requestCooldownSeconds":{"type":"integer","minimum":0,"maximum":3600},"delayedOrderMinutes":{"type":"integer","minimum":1,"maximum":240},"guestSessionHours":{"type":"integer","minimum":1,"maximum":24},"taxInclusive":{"type":"boolean"},"cgstBps":{"type":"integer","minimum":0,"maximum":5000},"sgstBps":{"type":"integer","minimum":0,"maximum":5000},"gstin":{"type":"string","maxLength":20},"invoicePrefix":{"type":"string","pattern":"^[A-Z0-9-]{1,10}$"},"billRounding":{"type":"string","enum":["none","nearest_rupee"]},"onlinePaymentEnabled":{"type":"boolean"},"cashPaymentEnabled":{"type":"boolean"},"splitPaymentEnabled":{"type":"boolean"},"kitchenSound":{"type":"boolean"},"staffNotifications":{"type":"boolean"},"customerNotifications":{"type":"boolean"},"lowStockAlerts":{"type":"boolean"},"autoMenuAvailability":{"type":"boolean"},"allowNegativeStock":{"type":"boolean"},"primaryColor":{"type":"string","pattern":"^#[0-9a-fA-F]{6}$"},"secondaryColor":{"type":"string","pattern":"^#[0-9a-fA-F]{6}$"},"accentColor":{"type":"string","pattern":"^#[0-9a-fA-F]{6}$"},"backgroundColor":{"type":"string","pattern":"^#[0-9a-fA-F]{6}$"},"menuLayout":{"type":"string","enum":["grid","list"]},"featuredSections":{"type":"array","items":{"type":"string","enum":["bestsellers","chef","offers","recommended","combos"]}},"bannerText":{"type":"string","maxLength":160},"googleReviewUrl":{"anyOf":[{"type":"string","format":"uri"},{"type":"string","const":""}]},"hours":{"minItems":7,"maxItems":7,"type":"array","items":{"type":"object","properties":{"dayOfWeek":{"type":"integer","minimum":0,"maximum":6},"opensAt":{"type":"string","pattern":"^\\d{2}:\\d{2}(:\\d{2})?$"},"closesAt":{"type":"string","pattern":"^\\d{2}:\\d{2}(:\\d{2})?$"},"isClosed":{"type":"boolean"}},"required":["dayOfWeek","opensAt","closesAt","isClosed"]}},"holidays":{"maxItems":60,"type":"array","items":{"type":"object","properties":{"date":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}$"},"reason":{"type":"string","maxLength":80}},"required":["date","reason"]}}}}
 ```
 
 ## staff

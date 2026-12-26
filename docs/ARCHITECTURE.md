@@ -71,8 +71,8 @@ record wastage on cancel after preparing.
 
 ## Guest security
 The QR holds a random table token. A scan creates a short-lived guest session (httpOnly cookie, only its
-hash stored). A static QR does not prove presence, so the owner can require **staff activation**: staff
-open the table and give the guests a 4-digit code. Closing a table session revokes every guest session for
+hash stored). A static QR does not prove presence: anyone with the link can order at that table, so
+regenerate a table's QR code if it leaks. Closing a table session revokes every guest session for
 that table.
 
 ## Design system
