@@ -1,15 +1,17 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import Image from 'next/image';
 import { MotionConfig, motion } from 'framer-motion';
-import { ArrowRight, Banknote, CalendarClock, Clock, CreditCard, MapPin, Phone, QrCode, Star, Store, Truck, UtensilsCrossed } from 'lucide-react';
-import { Img } from '@/components/shared/ui';
-import { BRAND, CUISINES } from '@/config/brand';
+import { Clock, MapPin, Phone, Star } from 'lucide-react';
+import { BRAND } from '@/config/brand';
 import { formatMoney } from '@/lib/money';
 import { PHOTOS } from '@/lib/photos';
 import { Hero } from './hero';
-import { DishCard } from './dish-card';
+import { HowItWorks } from './how-it-works';
+import { Reveal } from './reveal';
+import { EatYourWay } from './eat-your-way';
+import { DishRail, Evening, Invitation, Surprise, TableWaiting } from './scroll-story';
 import { Reviews } from './reviews';
 import { SiteFooter } from './site-footer';
 import { SiteHeader } from './site-header';
@@ -21,11 +23,16 @@ const rise = { hidden: { opacity: 0, y: 28 }, show: { opacity: 1, y: 0, transiti
 const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.09 } } };
 const inView = { initial: 'hidden', whileInView: 'show', viewport: { once: true, margin: '-80px' } } as const;
 
-const SERVICE_ICONS = [Store, CalendarClock, Truck, CreditCard];
-const STEPS = [
-  { icon: QrCode, title: 'Scan', text: 'Every table has its own QR code. Point your phone camera at it.' },
-  { icon: UtensilsCrossed, title: 'Order', text: 'Browse the menu and place your order from your seat. No app needed.' },
-  { icon: Banknote, title: 'Pay at your table', text: 'The kitchen starts right away, and you settle the bill when you are done.' },
+const TICKER = [
+  { name: 'North Indian', src: PHOTOS.indian },
+  { name: 'Chinese', src: PHOTOS.chinese },
+  { name: 'Pizza', src: PHOTOS.pizza },
+  { name: 'Mexican', src: PHOTOS.mexican },
+  { name: 'Burgers', src: PHOTOS.burger },
+  { name: 'Pasta', src: PHOTOS.pasta },
+  { name: 'Cold drinks', src: PHOTOS.cold },
+  { name: 'Coffee', src: PHOTOS.coffee },
+  { name: 'Desserts', src: PHOTOS.dessert },
 ];
 
 /** Open/closed in the restaurant's own timezone, so it is right wherever the visitor is. */
@@ -45,9 +52,10 @@ function useOpenStatus() {
   return status;
 }
 
-export function Landing({ popular, reviews }: { popular: Dish[]; reviews: Review[] }) {
+export function Landing({ popular, sections, reviews }: { popular: Dish[]; sections: { name: string; dishes: Dish[] }[]; reviews: Review[] }) {
   const status = useOpenStatus();
-  const ticker = [...BRAND.cuisineTicker, ...BRAND.cuisineTicker, ...BRAND.cuisineTicker];
+  // three copies, so the strip can loop by sliding exactly one third
+  const ticker = [...TICKER, ...TICKER, ...TICKER];
 
   const info: { icon: typeof Clock; label: string; value: string; tone?: string; href?: string }[] = [
     { icon: Clock, label: 'Today', value: status ? status.text : BRAND.hoursLabel, tone: status ? (status.open ? 'text-emerald-700' : 'text-amber-700') : '' },
@@ -86,93 +94,37 @@ export function Landing({ popular, reviews }: { popular: Dish[]; reviews: Review
           </motion.ul>
         </section>
 
-        <section aria-hidden className="mt-16 overflow-hidden border-y bg-secondary py-3">
-          <motion.div className="flex w-max gap-10 whitespace-nowrap font-display text-xl text-secondary-foreground/70" animate={{ x: ['0%', '-33.333%'] }} transition={{ duration: 36, repeat: Infinity, ease: 'linear' }}>
-            {ticker.map((t, n) => (
-              <span key={n} className="flex items-center gap-10">{t}<span className="text-accent">✦</span></span>
-            ))}
-          </motion.div>
-        </section>
-
-        {popular.length > 0 && (
-          <section className="mx-auto max-w-[88rem] px-5 pt-20 sm:px-8 lg:px-14">
-            <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-              <h2 className="font-display text-4xl font-semibold sm:text-5xl">Popular right now</h2>
-              <Link href="/menu" className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground transition hover:opacity-90">Show all items <ArrowRight className="size-4" /></Link>
-            </div>
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {popular.map((d) => <li key={d.id}><DishCard dish={d} /></li>)}
-            </ul>
-          </section>
-        )}
-
-        <section id="cuisines" className="mx-auto max-w-[88rem] scroll-mt-6 px-5 py-24 sm:px-8 lg:px-14">
-          <motion.div {...inView} variants={rise} className="mb-12 max-w-2xl">
-            <p className="text-sm font-semibold uppercase tracking-widest text-secondary-foreground/70">The kitchen</p>
-            <h2 className="mt-2 font-display text-4xl font-semibold sm:text-5xl">Four cuisines, one menu.</h2>
-            <p className="mt-3 text-lg text-muted-foreground">Pick a craving and see what we are cooking.</p>
-          </motion.div>
-
-          <motion.ul {...inView} variants={stagger} className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4 xl:gap-6">
-            {CUISINES.map((c) => (
-              <motion.li key={c.slug} variants={rise}>
-                <motion.div whileHover={{ y: -8 }} transition={{ type: 'spring', stiffness: 300, damping: 22 }} className="h-full">
-                  <Link href="/menu" className="group flex h-full w-full flex-col text-left overflow-hidden rounded-3xl border bg-card shadow-[0_2px_12px_rgb(60_40_20/0.06)] transition-shadow hover:shadow-[0_20px_44px_rgb(60_40_20/0.18)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-                    <span className="relative block overflow-hidden">
-                      <Img src={PHOTOS[c.photo]} alt={`${c.name} food`} className="aspect-[4/3] w-full transition duration-700 group-hover:scale-105" sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 340px" />
-                      <span className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/60 to-transparent" />
-                      <span className="absolute bottom-3 left-4 font-display text-2xl font-semibold text-white">{c.name}</span>
-                    </span>
-                    <span className="flex flex-1 flex-col gap-4 p-5">
-                      <span className="text-muted-foreground">{c.blurb}</span>
-                      <span className="flex flex-wrap gap-2">
-                        {c.dishes.map((d) => <span key={d} className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">{d}</span>)}
-                      </span>
-                      <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-sm font-bold text-primary">See the menu <ArrowRight className="size-4 transition group-hover:translate-x-1" /></span>
-                    </span>
-                  </Link>
-                </motion.div>
-              </motion.li>
-            ))}
-          </motion.ul>
-        </section>
-
-        <section className="bg-primary px-5 py-24 text-primary-foreground sm:px-8 lg:px-14">
-          <div className="mx-auto max-w-[88rem]">
-            <motion.div {...inView} variants={rise} className="mb-12 max-w-2xl">
-              <p className="text-sm font-semibold uppercase tracking-widest text-primary-foreground/60">Ordering made easy</p>
-              <h2 className="mt-2 font-display text-4xl font-semibold sm:text-5xl">Sit down. Scan. Eat.</h2>
-            </motion.div>
-            <motion.ol {...inView} variants={stagger} className="grid gap-6 md:grid-cols-3">
-              {STEPS.map((s, i) => (
-                <motion.li key={s.title} variants={rise} className="relative rounded-3xl bg-white/[0.07] p-7 ring-1 ring-white/10 backdrop-blur">
-                  <span className="absolute right-6 top-4 font-display text-7xl font-semibold text-white/10">{i + 1}</span>
-                  <span className="mb-5 flex size-12 items-center justify-center rounded-2xl bg-accent text-[#1f2a1f]"><s.icon className="size-6" /></span>
-                  <h3 className="font-display text-2xl font-semibold">{s.title}</h3>
-                  <p className="mt-2 text-primary-foreground/75">{s.text}</p>
-                </motion.li>
+        <section aria-hidden className="mt-16 overflow-hidden border-y bg-secondary py-4">
+          <Reveal from="zoom">
+            <div className="marquee flex w-max">
+              {ticker.map((t, n) => (
+                <span key={n} className="group relative mr-4 block h-28 w-40 shrink-0 overflow-hidden rounded-2xl shadow-md sm:h-36 sm:w-56">
+                  <Image src={t.src} alt="" fill sizes="224px" loading="eager" className="scale-110 object-cover blur-[3px] transition duration-500 group-hover:scale-100 group-hover:blur-none" />
+                  <span className="absolute inset-0 bg-black/35 transition duration-500 group-hover:bg-transparent" />
+                  <span className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/80 to-transparent opacity-0 transition duration-500 group-hover:opacity-100" />
+                  {/* the name sits in the middle, then drops to the bottom so the photo is clear to see */}
+                  <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center font-display text-lg font-semibold text-white drop-shadow-md transition-all duration-500 group-hover:top-[calc(100%-1.25rem)] group-hover:text-base sm:text-2xl">{t.name}</span>
+                </span>
               ))}
-            </motion.ol>
-          </div>
+            </div>
+          </Reveal>
         </section>
 
-        <section className="mx-auto max-w-[88rem] px-5 py-24 sm:px-8 lg:px-14">
-          <motion.h2 {...inView} variants={rise} className="mb-10 font-display text-4xl font-semibold sm:text-5xl">Eat your way.</motion.h2>
-          <motion.ul {...inView} variants={stagger} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {BRAND.services.map((s, i) => {
-              const Icon = SERVICE_ICONS[i];
-              return (
-                <motion.li key={s.title} variants={rise} className="rounded-2xl border bg-card p-6">
-                  <Icon className="mb-4 size-7 text-secondary-foreground" />
-                  <h3 className="font-semibold">{s.title}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">{s.text}</p>
-                </motion.li>
-              );
-            })}
-          </motion.ul>
-        </section>
+        <Invitation />
+
+        {popular.length > 0 && <DishRail dishes={popular} />}
+
+        <Evening />
+
+        <HowItWorks />
+
+        <EatYourWay />
+
+        <Surprise sections={sections} />
 
         <Reviews reviews={reviews} />
+
+        <TableWaiting />
 
         <Visit title="Come hungry." />
 

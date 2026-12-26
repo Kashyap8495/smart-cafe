@@ -15,3 +15,6 @@ Placeholders: replace them with photos of your own dishes (keep the file names, 
 | indian.webp | https://unsplash.com/photos/r5la-5p-iRs |
 | mexican.webp | https://unsplash.com/photos/JplMVRjzQVU |
 | chinese.webp | https://unsplash.com/photos/WyMXx_QIUg0 |
+| friends-table.webp | https://unsplash.com/photos/ctdYxgsrvwA |
+| college-table.webp | AI generated (ElevenLabs, gpt-image-2.5-sunburst), not a real photo |
+| dine-in.webp | AI generated (ElevenLabs, gpt-image-2.5-sunburst), not a real photo |

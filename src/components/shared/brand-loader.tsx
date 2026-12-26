@@ -1,3 +1,4 @@
+import { Logo } from '@/components/shared/logo';
 import { BRAND } from '@/config/brand';
 import { cn } from '@/lib/utils';
 
@@ -15,7 +16,7 @@ export function BrandLoader({ fullscreen = true, label = 'Firing up the kitchen'
       <div className="relative flex size-28 items-center justify-center">
         <span className="absolute inset-0 animate-spin rounded-full border-[3px] border-[#e0a96d]/20 border-t-[#e0a96d] [animation-duration:1.1s]" />
         <span className="absolute inset-3 animate-spin rounded-full border-2 border-[#faf7f2]/10 border-b-[#faf7f2]/60 [animation-direction:reverse] [animation-duration:1.8s]" />
-        <span className="font-display text-3xl font-semibold text-[#e0a96d]">SC</span>
+        <Logo size={72} alt="" />
         {/* rising smoke */}
         <span aria-hidden className="loader-smoke absolute -top-9 left-[38%] h-9 w-1.5 rounded-full bg-[#faf7f2]/40" />
         <span aria-hidden className="loader-smoke absolute -top-9 left-[56%] h-9 w-1.5 rounded-full bg-[#faf7f2]/30 [animation-delay:0.7s]" />

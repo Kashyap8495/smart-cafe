@@ -20,7 +20,6 @@ export const BRAND = {
   closesAt: 23 * 60,
   hoursLabel: '5:45 PM – 11:00 PM',
   costForTwo: 1200,
-  cuisineTicker: ['North Indian', 'Chinese', 'Italian', 'Mexican', 'Fast food', 'Biryani', 'Shakes'],
   services: [
     { title: 'Dine-in', text: 'Indoor seating, order from your table.' },
     { title: 'Takeaway', text: 'Order ahead and pick it up.' },

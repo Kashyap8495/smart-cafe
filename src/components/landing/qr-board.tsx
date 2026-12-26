@@ -1,5 +1,6 @@
 'use client';
 
+import { Logo } from '@/components/shared/logo';
 import Link from 'next/link';
 import { MotionConfig, motion } from 'framer-motion';
 import { ArrowLeft, Printer } from 'lucide-react';
@@ -22,7 +23,7 @@ export function QrBoard({ cafeName, tables, picked }: { cafeName: string; tables
         </nav>
 
         <motion.header initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="mb-8">
-          <p className="text-sm font-semibold uppercase tracking-widest text-secondary-foreground/70">{cafeName}</p>
+          <Logo variant="full" size={112} alt={cafeName} className="mb-3" />
           <h1 className="font-display text-4xl font-semibold">Scan at your table</h1>
           <p className="mt-2 max-w-xl text-muted-foreground">
             {picked ? <>You picked <strong className="capitalize text-foreground">{picked}</strong>. Scan your table&apos;s code to find it on the menu and order.</> : 'Scan your table’s code with your phone camera to open the menu and order.'}

@@ -1,5 +1,6 @@
 'use client';
 
+import { Logo } from '@/components/shared/logo';
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -22,7 +23,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
   return (
     <header className={cn(overlay ? 'absolute inset-x-0 top-0 z-30 text-[#faf7f2]' : 'sticky top-0 z-30 border-b bg-card text-foreground')}>
       <div className="mx-auto flex max-w-[88rem] items-center gap-3 px-5 py-4 sm:px-8 lg:px-14">
-        <Link href="/" className="mr-auto font-display text-xl font-semibold tracking-tight">{BRAND.name}</Link>
+        <Link href="/" className="mr-auto flex items-center gap-2.5 font-display text-xl font-semibold tracking-tight"><Logo size={44} alt="" />{BRAND.name}</Link>
         <nav aria-label="Site" className="hidden items-center gap-1 text-sm font-medium md:flex">
           {LINKS.map((l) => <Link key={l.href} href={l.href} aria-current={path === l.href ? 'page' : undefined} className={cn('rounded-full px-3 py-1.5', path !== l.href ? 'hover:bg-current/10' : overlay ? 'bg-[#faf7f2] font-semibold text-[#2b2118]' : 'bg-primary font-semibold text-primary-foreground')}>{l.label}</Link>)}
         </nav>
@@ -33,7 +34,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
       </div>
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="right" className="w-64 p-0">
-          <SheetTitle className="border-b p-4 font-display">{BRAND.name}</SheetTitle>
+          <SheetTitle className="flex items-center gap-2.5 border-b p-4 font-display"><Logo size={36} alt="" />{BRAND.name}</SheetTitle>
           <nav aria-label="Site" className="grid p-2">
             {LINKS.map((l) => <Link key={l.href} href={l.href} onClick={() => setOpen(false)} aria-current={path === l.href ? 'page' : undefined} className={cn('rounded-lg px-3 py-2.5 font-medium', path === l.href ? 'bg-primary text-primary-foreground' : 'hover:bg-accent')}>{l.label}</Link>)}
           </nav>

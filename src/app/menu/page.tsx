@@ -13,7 +13,7 @@ export default async function MenuPage() {
     <>
       <SiteHeader />
       <main>
-        <PageHero title="Our menu" text="Pick a category to see its dishes." photo="/photos/pizza.webp" />
+        <PageHero note="Cooked fresh, every evening" title="Our menu" text="Pick a category, or search for your favourite." photo="/photos/pizza.webp" />
         <div className="mx-auto min-h-[60dvh] max-w-[88rem] px-5 py-8 sm:px-8 lg:px-14">
           {sections.length === 0 ? (
             <p className="text-lg text-muted-foreground">The menu is not available right now. Please call us and we will tell you what is cooking.</p>

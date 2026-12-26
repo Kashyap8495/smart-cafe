@@ -1,3 +1,4 @@
+import { Logo } from '@/components/shared/logo';
 import { notFound } from 'next/navigation';
 import { env } from '@/config/env';
 import { formatMoney } from '@/lib/money';
@@ -29,6 +30,7 @@ export default async function Page({ params }: { params: Promise<{ token: string
       />
       <article className="rounded-2xl border bg-white p-5 text-sm text-neutral-900 print:border-0">
         <header className="border-b pb-3 text-center">
+          <Logo variant="full" size={96} alt="" className="mx-auto mb-2" />
           <h1 className="font-display text-2xl font-semibold">{invoice.cafe.name}</h1>
           <p>{invoice.cafe.address}</p>
           <p>{[invoice.cafe.phone, invoice.cafe.email].filter(Boolean).join(' · ')}</p>

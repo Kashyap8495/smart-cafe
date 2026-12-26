@@ -1,5 +1,5 @@
 /**
- * Draws the original demo artwork (food illustrations, cover, logo, app icons) so the demo never depends on
+ * Draws the original demo artwork (food illustrations, cover) so the demo never depends on
  * third-party image URLs or unlicensed photography. Every food image is labelled as a demo illustration.
  */
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -190,10 +190,7 @@ async function main() {
   const cover = `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900"><defs><linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a2f1f"/><stop offset="1" stop-color="#22331f"/></linearGradient></defs><rect width="1600" height="900" fill="url(#t)"/>${[...Array(9)].map((_, i) => `<path d="M0 ${i * 110 + 40} H1600" stroke="#000" stroke-width="3" opacity="0.18"/>`).join('')}${still('cup', 2, 760, 60, 0.82)}${still('pizza', 18, 900, 380, 0.75)}${still('dessert', 44, 1180, -40, 0.6)}</svg>`;
   await save(cover, 'public/demo/cover.webp');
 
-  const mark = (size: number) => `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#263A29"/><path d="M130 220H350V300a95 95 0 0 1-95 95h-30a95 95 0 0 1-95-95Z" fill="#FAF7F2"/><path d="M350 240h20a48 48 0 0 1 0 96h-28" fill="none" stroke="#FAF7F2" stroke-width="26"/><path d="M190 180c-25-30 25-45 0-80M250 180c-25-30 25-45 0-80M310 180c-25-30 25-45 0-80" fill="none" stroke="#C58B57" stroke-width="18" stroke-linecap="round"/></svg>`;
-  await writeFile('public/demo/logo.svg', mark(512));
-  await writeFile('public/icons/icon.svg', mark(512));
-  for (const size of [192, 512]) await sharp(Buffer.from(mark(size))).png().toFile(`public/icons/icon-${size}.png`);
+  // the logo and app icons are the café's real ones (public/brand, public/icons), so nothing is drawn for them
   await writeFile(
     'public/demo/fallback.svg',
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#efe7da"/><path d="M120 170h130v55a55 55 0 0 1-55 55h-20a55 55 0 0 1-55-55z" fill="#c9b79c"/><path d="M250 185h12a26 26 0 0 1 0 52h-15" fill="none" stroke="#c9b79c" stroke-width="14"/><text x="200" y="330" font-family="Arial" font-size="18" fill="#7a6a55" text-anchor="middle">Image coming soon</text></svg>`,

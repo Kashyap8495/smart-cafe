@@ -148,3 +148,58 @@
 @media (prefers-reduced-motion: reduce) {
   .loader-smoke { animation: none; opacity: 0.4; }
 }
+
+/* moving between pages: a quick fade, the new page rising a little */
+::view-transition-old(.page-out) { animation: 120ms ease-in both page-out; }
+::view-transition-new(.page-in) { animation: 260ms 60ms ease-out both page-in; }
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(.page-out), ::view-transition-new(.page-in) { animation: none; }
+}
+
+/* the photo strip on the homepage: three copies, so sliding one third loops without a jump */
+@keyframes marquee {
+  to {
+    transform: translateX(-33.333%);
+  }
+}
+.marquee {
+  animation: marquee 45s linear infinite;
+}
+.marquee:hover {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    animation: none;
+  }
+}
+
+/* review tickets hanging on the rail */
+@keyframes sway {
+  0%, 100% { rotate: -1.6deg; }
+  50% { rotate: 1.6deg; }
+}
+
+/* welcome screen: the burning name, its sparks and smoke */
+@keyframes flame {
+  0%, 100% { background-position: 0 0; }
+  50% { background-position: 0 45%; }
+}
+@keyframes ember {
+  0% { transform: translate(0, 0); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translate(30px, -75vh); opacity: 0; }
+}
+@keyframes smoke {
+  0% { transform: translate(-50%, 0) scale(0.6); opacity: 0; }
+  30% { opacity: 0.8; }
+  100% { transform: translate(-30%, -10rem) scale(1.8); opacity: 0; }
+}
+
+/* page banners: the photo slowly comes closer */
+@keyframes drift {
+  from { transform: scale(1); }
+  to { transform: scale(1.14); }
+}
