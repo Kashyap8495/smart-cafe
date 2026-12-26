@@ -6,9 +6,9 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "tsx scripts/run-next.ts dev",
-    "build": "next build",
-    "start": "tsx scripts/run-next.ts start",
+    "dev": "node init && tsx scripts/run-next.ts dev",
+    "build": "node init && next build",
+    "start": "node init && tsx scripts/run-next.ts start",
     "realtime": "tsx services/realtime/server.ts",
     "db:up": "docker compose up -d --wait postgres",
     "db:migrate": "sequelize-cli db:migrate",
