@@ -38,7 +38,6 @@ const GROUPS: Record<string, FormField[]> = {
   ],
   business: [
     bool('orderingEnabled', 'Accept QR orders'),
-    bool('requireSessionActivation', 'Require staff to activate tables', 'Guests need the 4-digit code before their first order'),
     { name: 'minOrderAmount', label: 'Minimum order (₹)', type: 'money' },
     num('defaultPrepMinutes', 'Default preparation minutes'),
     num('delayedOrderMinutes', 'Mark orders delayed after (minutes)'),

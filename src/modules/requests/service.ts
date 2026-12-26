@@ -1,15 +1,12 @@
 import { db, sql, tx } from '@/database';
-import { AppError, conflict, notFound } from '@/lib/errors';
+import { conflict, notFound } from '@/lib/errors';
 import { REQUEST_LABEL } from '@/lib/status';
 import { getCafe } from '@/modules/cafe/service';
 import type { Guest } from '@/server/auth';
 import { notify, publish, STAFF_ROOMS } from '@/server/events';
 
-export async function createServiceRequest(guest: Guest, input: { type: string; note?: string; joinCode?: string }) {
+export async function createServiceRequest(guest: Guest, input: { type: string; note?: string }) {
   const cafe = await getCafe();
-  if (cafe.settings.requireSessionActivation && !guest.tableSessionId) {
-    throw new AppError('Enter your table code first', 403, 'ACTIVATION_REQUIRED');
-  }
   const request = await tx(async (t) => {
     const table = (await db().CafeTables.findByPk(guest.tableId, { transaction: t, lock: t.LOCK.UPDATE }))!;
     const [recent] = await sql(

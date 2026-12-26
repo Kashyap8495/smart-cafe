@@ -2,7 +2,7 @@
 import { cookies } from 'next/headers';
 import { z } from 'zod';
 import { env } from '@/config/env';
-import { db, sql, tx } from '@/database';
+import { db, sql } from '@/database';
 import { AppError, conflict, notFound } from '@/lib/errors';
 import { applyCoupon, getBill, reopenBill } from '@/modules/billing/service';
 import { getCafe, openingStatus, publicCafe } from '@/modules/cafe/service';
@@ -12,7 +12,7 @@ import { listOrders } from '@/modules/orders/queries';
 import { createOrder } from '@/modules/orders/service';
 import { cancelPayment, createCashPayment, createOnlinePayment, simulatePayment, verifyOnlinePayment } from '@/modules/payments/service';
 import { createServiceRequest } from '@/modules/requests/service';
-import { openSessionForTable, requestCheckout, startGuestSession } from '@/modules/tables/sessions';
+import { requestCheckout, startGuestSession } from '@/modules/tables/sessions';
 import { cookieOptions, GUEST_COOKIE, type Guest } from '@/server/auth';
 import { notify } from '@/server/events';
 import { route } from '@/server/router';
@@ -70,11 +70,10 @@ export const guestRoutes = [
   })),
 
   route('GET', '/guest/me', { summary: 'Current guest session state', auth: 'guest', allowRevokedGuest: true }, async ({ guest }) => {
-    const [table, customer, session, cafe] = await Promise.all([
+    const [table, customer, session] = await Promise.all([
       db().CafeTables.findByPk(guest.tableId),
       guest.customerId ? db().Customers.findByPk(guest.customerId) : null,
       guest.tableSessionId ? db().TableSessions.findByPk(guest.tableSessionId) : null,
-      getCafe(),
     ]);
     const feedback = await db().CustomerFeedback.findOne({ where: { customerSessionId: guest.id } });
     return {
@@ -83,7 +82,6 @@ export const guestRoutes = [
       ended: guest.revoked,
       sessionStatus: session?.status ?? null,
       customer: customer ? { name: guest.customerName ?? customer.name, mobile: customer.mobile } : null,
-      needsCode: cafe.settings.requireSessionActivation && !guest.tableSessionId,
       canGiveFeedback: !!session && ['paid', 'cleaning', 'closed'].includes(session.status) && !feedback,
     };
   }),
@@ -111,7 +109,7 @@ export const guestRoutes = [
   route(
     'POST',
     '/guest/orders',
-    { summary: 'Place an order', auth: 'guest', body: z.object({ items: orderLines, notes: z.string().max(200).default(''), idempotencyKey: z.uuid(), joinCode: z.string().regex(/^\d{4}$/).optional() }), limit: [15, 60] },
+    { summary: 'Place an order', auth: 'guest', body: z.object({ items: orderLines, notes: z.string().max(200).default(''), idempotencyKey: z.uuid() }), limit: [15, 60] },
     async ({ guest, body }) => {
       if (!guest.customerId) throw new AppError('Please add your name and mobile number first', 409, 'DETAILS_REQUIRED');
       return createOrder({
@@ -120,7 +118,7 @@ export const guestRoutes = [
         notes: body.notes,
         idempotencyKey: body.idempotencyKey,
         source: 'qr',
-        guest: { sessionId: guest.id, tableSessionId: guest.tableSessionId, customerId: guest.customerId, joinCode: body.joinCode },
+        guest: { sessionId: guest.id, tableSessionId: guest.tableSessionId, customerId: guest.customerId },
       });
     },
   ),
@@ -172,7 +170,7 @@ export const guestRoutes = [
   route(
     'POST',
     '/guest/requests',
-    { summary: 'Call staff', auth: 'guest', body: z.object({ type: z.enum(['call_staff', 'water', 'tissue', 'cutlery', 'cleaning', 'bill', 'other']), note: z.string().max(150).default(''), joinCode: z.string().regex(/^\d{4}$/).optional() }), limit: [12, 60] },
+    { summary: 'Call staff', auth: 'guest', body: z.object({ type: z.enum(['call_staff', 'water', 'tissue', 'cutlery', 'cleaning', 'bill', 'other']), note: z.string().max(150).default('') }), limit: [12, 60] },
     async ({ guest, body }) => {
       if (body.type === 'bill' && guest.tableSessionId) await requestCheckout(guest.cafeId, guest.tableSessionId);
       return createServiceRequest(guest, body);
@@ -180,14 +178,6 @@ export const guestRoutes = [
   ),
   route('POST', '/guest/requests/:id/cancel', { summary: 'Cancel a pending request', auth: 'guest' }, async ({ guest, params }) => {
     await db().ServiceRequests.update({ status: 'cancelled' }, { where: { id: params.id, customerSessionId: guest.id, status: 'pending' } });
-  }),
-
-  route('POST', '/guest/join', { summary: 'Join an activated table with its code', auth: 'guest', body: z.object({ joinCode: z.string().regex(/^\d{4}$/) }), limit: [6, 300] }, async ({ guest, body }) => {
-    const cafe = await getCafe();
-    await tx(async (t) => {
-      const table = (await db().CafeTables.findByPk(guest.tableId, { transaction: t, lock: t.LOCK.UPDATE }))!;
-      await openSessionForTable(cafe, table, t, { guest: { sessionId: guest.id, tableSessionId: guest.tableSessionId, joinCode: body.joinCode } });
-    });
   }),
 
   route(

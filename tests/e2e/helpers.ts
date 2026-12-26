@@ -12,7 +12,6 @@ export async function fixtures() {
   await owner.ok('PATCH', '/settings', {
     hours: Array.from({ length: 7 }, (_, dayOfWeek) => ({ dayOfWeek, opensAt: '00:00', closesAt: '23:59', isClosed: false })),
     holidays: [],
-    requireSessionActivation: false,
     minOrderAmount: 0,
   });
   const { rows } = await owner.ok<any>('GET', '/admin/r/tables?pageSize=500');

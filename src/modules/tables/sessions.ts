@@ -1,4 +1,3 @@
-import { randomInt } from 'node:crypto';
 import { db, sql, tx, type Transaction } from '@/database';
 import type { CafeTablesCreate, CafeTablesRow, Instance } from '@/database/models/generated';
 import { AppError, conflict, notFound } from '@/lib/errors';
@@ -25,8 +24,6 @@ function sessionWhere(tableId: string) {
   return { tableId, status: ['active', 'checkout_requested', 'payment_pending', 'paid', 'cleaning'] };
 }
 
-const newJoinCode = () => String(randomInt(1000, 10000));
-
 /**
  * Finds or creates the single open session of a table and attaches the guest to it.
  * The caller must hold a row lock on the table, which serialises concurrent first orders.
@@ -35,7 +32,7 @@ export async function openSessionForTable(
   cafe: Cafe,
   table: Table,
   t: Transaction,
-  who: { userId?: string; guest?: { sessionId: string; tableSessionId: string | null; joinCode?: string } },
+  who: { userId?: string; guest?: { sessionId: string; tableSessionId: string | null } },
 ) {
   let session = await openSessionOf(table.id, t, true);
   if (session && ['paid', 'cleaning'].includes(session.status)) {
@@ -44,12 +41,8 @@ export async function openSessionForTable(
   if (who.guest?.tableSessionId && who.guest.tableSessionId !== session?.id) {
     throw new AppError('Your table session has ended. Please scan the QR code again.', 401, 'GUEST_SESSION_EXPIRED');
   }
-  if (who.guest && !who.guest.tableSessionId && cafe.settings.requireSessionActivation) {
-    if (!session) throw new AppError('Please ask our staff to activate your table', 403, 'ACTIVATION_REQUIRED');
-    if (who.guest.joinCode !== session.joinCode) throw new AppError('Enter the 4-digit table code from our staff', 403, 'ACTIVATION_REQUIRED');
-  }
   session ??= await db().TableSessions.create(
-    { cafeId: cafe.id, tableId: table.id, openedBy: who.userId ?? null, joinCode: newJoinCode() },
+    { cafeId: cafe.id, tableId: table.id, openedBy: who.userId ?? null },
     { transaction: t },
   );
   if (who.guest && !who.guest.tableSessionId) {
@@ -72,7 +65,7 @@ export async function startGuestSession(qrToken: string, previousToken?: string)
   if (previousToken) {
     const existing = await db().CustomerSessions.findOne({ where: { tokenHash: sha256(previousToken) } });
     if (existing && !existing.revokedAt && existing.expiresAt > new Date() && existing.tableId === table.id) {
-      if (!existing.tableSessionId && joinable && !cafe.settings.requireSessionActivation) await existing.update({ tableSessionId: joinable.id });
+      if (!existing.tableSessionId && joinable) await existing.update({ tableSessionId: joinable.id });
       return { token: previousToken, table, cafe, id: existing.id };
     }
   }
@@ -81,25 +74,11 @@ export async function startGuestSession(qrToken: string, previousToken?: string)
   const guest = await db().CustomerSessions.create({
     cafeId: cafe.id,
     tableId: table.id,
-    tableSessionId: cafe.settings.requireSessionActivation ? null : (joinable?.id ?? null),
+    tableSessionId: joinable?.id ?? null,
     tokenHash: sha256(token),
     expiresAt: new Date(Date.now() + cafe.settings.guestSessionHours * 3600_000),
   });
   return { token, table, cafe, id: guest.id };
-}
-
-/** Staff verification: opens the table and returns the code guests must enter. */
-export async function activateTable(actor: Actor, tableId: string) {
-  const cafe = await getCafe();
-  const session = await tx(async (t) => {
-    const table = await db().CafeTables.findOne({ where: { id: tableId, cafeId: actor.cafeId }, transaction: t, lock: t.LOCK.UPDATE });
-    if (!table || !table.isActive) throw notFound('Table');
-    const s = await openSessionForTable(cafe, table, t, { userId: actor.id });
-    await audit(actor, 'table.activate', 'table', tableId, {}, t);
-    return s;
-  });
-  await publish(ALL_INTERNAL, 'table:updated', { tableId });
-  return { sessionId: session.id, joinCode: session.joinCode };
 }
 
 async function lockSession(cafeId: string, sessionId: string, t: Transaction) {

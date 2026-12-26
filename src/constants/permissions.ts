@@ -60,4 +60,11 @@ export function effectivePermissions(role: RoleKey, overrides: { key: string; gr
   return [...set];
 }
 
+/** Permissions that open a page under /admin. */
+const ADMIN_AREA: Permission[] = [
+  'dashboard.view', 'menu.manage', 'tables.manage', 'orders.manage', 'billing.manage', 'inventory.manage', 'expenses.manage',
+  'customers.view', 'offers.manage', 'feedback.view', 'reports.view', 'staff.manage', 'audit.view', 'settings.manage',
+];
+export const hasAdminAccess = (permissions: Permission[]) => permissions.some((p) => ADMIN_AREA.includes(p));
+
 export const HOME_PATH: Record<RoleKey, string> = { owner: '/admin', manager: '/admin', kitchen: '/kitchen', staff: '/staff' };

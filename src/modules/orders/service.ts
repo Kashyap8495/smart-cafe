@@ -24,7 +24,7 @@ export interface CreateOrderInput {
   idempotencyKey: string;
   source: 'qr' | 'staff';
   userId?: string;
-  guest?: { sessionId: string; tableSessionId: string | null; customerId: string; joinCode?: string };
+  guest?: { sessionId: string; tableSessionId: string | null; customerId: string };
 }
 
 /** Validates the selection against the live menu and returns server-side price snapshots. */

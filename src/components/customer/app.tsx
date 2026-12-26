@@ -122,7 +122,7 @@ export function CustomerApp({ token }: { token: string }) {
       <main>
         {tab === 'menu' && <MenuView data={data} cart={cart} searchOpen={searchOpen} onCloseSearch={() => setSearchOpen(false)} onOpen={(item) => setDetail({ item })} />}
         {tab === 'orders' && <OrdersPanel currency={data.cafe.currency} pollMs={pollMs} onBrowse={() => go('menu')} onBill={() => go('bill')} onHelp={() => go('service')} />}
-        {tab === 'service' && <ServicePanel guest={guest} pollMs={pollMs} />}
+        {tab === 'service' && <ServicePanel pollMs={pollMs} />}
         {tab === 'bill' && <BillPanel data={data} guest={guest} pollMs={pollMs} onBrowse={() => go('menu')} />}
       </main>
 

@@ -9,7 +9,7 @@ import { orderLines } from '@/modules/guest/routes';
 import { getMenu } from '@/modules/menu/service';
 import { cancelPayment, confirmCash, createCashPayment, createOnlinePayment, refundPayment, simulatePayment } from '@/modules/payments/service';
 import { listServiceRequests, updateServiceRequest } from '@/modules/requests/service';
-import { activateTable, closeSession, mergeSessions, requestCheckout, startCleaning, transferSession } from '@/modules/tables/sessions';
+import { closeSession, mergeSessions, requestCheckout, startCleaning, transferSession } from '@/modules/tables/sessions';
 import { audit } from '@/server/audit';
 import { can, type StaffUser } from '@/server/auth';
 import { publish, ALL_INTERNAL, notify } from '@/server/events';
@@ -27,7 +27,8 @@ const audienceOf = (u: StaffUser) => (can(u, 'orders.manage') ? 'manage' : can(u
 function assertMayTransition(user: StaffUser, to: string) {
   const ok =
     to === 'served' || to === 'completed'
-      ? can(user, 'tables.service') || can(user, 'orders.manage')
+      ? // The kitchen may also close out a ready ticket once it has been picked up.
+        can(user, 'tables.service') || can(user, 'orders.manage') || can(user, 'kitchen.operate')
       : to === 'cancelled'
         ? can(user, 'orders.cancel')
         : can(user, 'kitchen.operate');
@@ -165,7 +166,7 @@ export const orderRoutes = [
     const [tables, orders, requests, cash, done, menu] = await Promise.all([
       sql(
         `SELECT t.id, t.number, t.name, t.capacity, t.status, t.is_active AS "isActive",
-           s.id AS "sessionId", s.status AS "sessionStatus", s.join_code AS "joinCode", s.opened_at AS "openedAt",
+           s.id AS "sessionId", s.status AS "sessionStatus", s.opened_at AS "openedAt",
            EXISTS (SELECT 1 FROM table_assignments a WHERE a.table_id = t.id AND a.user_id = :userId) AS mine,
            (SELECT COALESCE(SUM(o.total), 0) FROM orders o WHERE o.table_session_id = s.id) AS "runningTotal",
            (SELECT COUNT(*)::int FROM order_items i JOIN orders o ON o.id = i.order_id WHERE o.table_session_id = s.id AND i.status = 'ready') AS "readyItems"
@@ -200,7 +201,6 @@ export const orderRoutes = [
     await updateServiceRequest(user, params.id, body.status);
   }),
 
-  route('POST', '/sessions/activate', { summary: 'Activate a table and get its join code', auth: 'staff', permission: ['tables.service', 'tables.manage'], body: z.object({ tableId: z.uuid() }) }, ({ user, body }) => activateTable(user, body.tableId)),
   route('GET', '/sessions/:id/bill', { summary: 'Consolidated bill of a table session', auth: 'staff', permission: ['tables.service', 'billing.manage', 'payments.collect'] }, ({ params }) => getBill(params.id)),
   route('POST', '/sessions/:id/checkout', { summary: 'Move to checkout', auth: 'staff', permission: ['tables.service', 'billing.manage'] }, async ({ user, params }) => {
     await requestCheckout(user.cafeId, params.id);

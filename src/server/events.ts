@@ -7,6 +7,8 @@ import type { RoleKey } from '@/constants/permissions';
 export async function publish(rooms: string[], event: string, data: Record<string, unknown> = {}) {
   // Staff changed the menu or settings: drop cached copies on this instance so they see it immediately.
   if (event === 'menu:updated') invalidate();
+  // A realtime URL that is this site itself means no realtime server exists; do not call ourselves.
+  if (new URL(env().SOCKET_INTERNAL_URL).origin === new URL(env().NEXT_PUBLIC_APP_URL).origin) return;
   try {
     await fetch(`${env().SOCKET_INTERNAL_URL}/publish`, {
       method: 'POST',

@@ -21,6 +21,7 @@ import { cn } from '@/lib/utils';
 import type { MenuCategory, MenuItem } from '@/modules/menu/service';
 import type { OrderView } from '@/modules/orders/queries';
 import type { StaffUser } from '@/server/auth';
+import { hasAdminAccess } from '@/constants/permissions';
 
 interface TableRow {
   id: string;
@@ -31,7 +32,6 @@ interface TableRow {
   isActive: boolean;
   sessionId: string | null;
   sessionStatus: string | null;
-  joinCode: string | null;
   mine: boolean;
   runningTotal: number;
   readyItems: number | null;
@@ -146,26 +146,6 @@ function TableSheet({ table, user, menu, onClose, refresh }: { table: TableRow; 
           <SheetDescription>{table.capacity} seats · {STATUS_LABEL[table.status]}</SheetDescription>
         </SheetHeader>
         <div className="space-y-4 px-4 pb-8">
-          {table.joinCode && !['paid', 'cleaning'].includes(table.sessionStatus ?? '') && (
-            <p className="rounded-xl border-2 border-dashed p-3 text-center">Guest table code <strong className="block text-3xl tracking-[0.3em]">{table.joinCode}</strong></p>
-          )}
-          {!table.sessionId && table.isActive && table.status !== 'maintenance' && (
-            <Button
-              variant="outline"
-              className="w-full"
-              onClick={async () => {
-                try {
-                  const r = await api<{ joinCode: string }>('/sessions/activate', { body: { tableId: table.id } });
-                  toast.success(`Table opened. Guest code ${r.joinCode}`);
-                } catch (e) {
-                  toast.error((e as Error).message);
-                }
-                refresh();
-              }}
-            >
-              Open table and show guest code
-            </Button>
-          )}
           {canOrder && <Button className="w-full" onClick={() => setOrdering(true)}><Plus /> Add order for this table</Button>}
           {table.sessionId ? <BillManager sessionId={table.sessionId} permissions={user.permissions} /> : <Empty title="No guests at this table" />}
         </div>
@@ -176,6 +156,9 @@ function TableSheet({ table, user, menu, onClose, refresh }: { table: TableRow; 
 }
 
 export function StaffApp({ user }: { user: StaffUser }) {
+  // Inside the admin shell, its header already has notifications, theme and account controls.
+  const embedded = hasAdminAccess(user.permissions);
+  const Content = embedded ? 'div' : 'main';
   const client = useQueryClient();
   const [tab, setTab] = useState<'tables' | 'orders' | 'requests' | 'cash' | 'history'>('tables');
   const [selected, setSelected] = useState<string | null>(null);
@@ -209,20 +192,23 @@ export function StaffApp({ user }: { user: StaffUser }) {
   ] as { key: typeof tab; label: string; icon: React.ElementType; badge: number }[];
 
   return (
-    <div className="mx-auto min-h-dvh max-w-3xl pb-24">
-      <header className="sticky top-0 z-20 flex items-center gap-1 border-b bg-card px-3 py-2">
+    <div className={cn('mx-auto flex max-w-3xl flex-col', embedded ? 'min-h-[calc(100dvh-6rem)]' : 'min-h-dvh')}>
+      <header className={cn('sticky z-20 flex items-center gap-1 border-b bg-card px-3 py-2', embedded ? 'top-14' : 'top-0')}>
         <div className="flex-1">
           <h1 className="text-lg font-semibold">Floor & service</h1>
           {!connected && <p className="flex items-center gap-1 text-xs text-warning"><WifiOff className="size-3" /> Reconnecting…</p>}
         </div>
-        {user.permissions.includes('dashboard.view') && <Button asChild variant="ghost" size="sm"><Link href="/admin">Admin</Link></Button>}
         {user.permissions.includes('kitchen.view') && <Button asChild variant="ghost" size="icon" aria-label="Kitchen monitor"><Link href="/kitchen"><ChefHat /></Link></Button>}
-        <ThemeToggle />
-        <Notifications pollMs={pollMs} />
-        <UserMenu user={user} />
+        {!embedded && (
+          <>
+            <ThemeToggle />
+            <Notifications pollMs={pollMs} />
+            <UserMenu user={user} />
+          </>
+        )}
       </header>
 
-      <main className="p-3">
+      <Content className="flex-1 p-3">
         {q.isLoading ? <Loading rows={6} /> : q.error || !data ? <ErrorState error={q.error} retry={() => q.refetch()} /> : (
           <>
             {tab === 'tables' && (
@@ -312,9 +298,9 @@ export function StaffApp({ user }: { user: StaffUser }) {
             )}
           </>
         )}
-      </main>
+      </Content>
 
-      <nav aria-label="Staff sections" className="safe-bottom fixed inset-x-0 bottom-0 z-20 border-t bg-card">
+      <nav aria-label="Staff sections" className="safe-bottom sticky bottom-0 z-20 border-t bg-card">
         <div className="mx-auto flex max-w-3xl">
           {tabs.map((t) => (
             <button key={t.key} onClick={() => setTab(t.key)} aria-current={tab === t.key ? 'page' : undefined} className={cn('relative flex flex-1 flex-col items-center gap-0.5 py-2 text-xs font-medium text-muted-foreground', tab === t.key && 'text-primary')}>

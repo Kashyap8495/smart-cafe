@@ -28,9 +28,11 @@ export function useRealtime(tokenPath: string | null, queryKeys: string[], onEve
   });
 
   useEffect(() => {
-    if (!tokenPath) return;
+    // No separate realtime server configured (or the URL is this very site): skip the socket and rely on polling.
+    const socketUrl = process.env.NEXT_PUBLIC_SOCKET_URL;
+    if (!tokenPath || !socketUrl || new URL(socketUrl, window.location.origin).origin === window.location.origin) return;
     const seen = new Set<string>();
-    const socket = io(process.env.NEXT_PUBLIC_SOCKET_URL ?? 'http://localhost:4000', {
+    const socket = io(socketUrl, {
       transports: ['websocket', 'polling'],
       auth: (cb) => {
         api<{ token: string }>(tokenPath).then(

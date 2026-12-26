@@ -58,7 +58,6 @@ beforeAll(async () => {
   await staff.owner.ok('PATCH', '/settings', {
     hours: Array.from({ length: 7 }, (_, dayOfWeek) => ({ dayOfWeek, opensAt: '00:00', closesAt: '23:59', isClosed: false })),
     holidays: [],
-    requireSessionActivation: false,
     minOrderAmount: 0,
   });
   menu = await new Client(APP).ok('GET', '/public/menu');
@@ -80,6 +79,13 @@ describe('access control', () => {
     expect((await staff.staff.call('GET', '/settings')).status).toBe(403);
     expect((await staff.manager.call('GET', '/staff')).status).toBe(403);
     expect((await staff.kitchen.call('GET', `/sessions/${randomUUID()}/bill`)).status).toBe(403);
+  });
+  it('lets the kitchen mark a ready order as completed', async () => {
+    const c = await guest((await newTable()).qrToken);
+    const order = (await place(c, [line(simpleItem())])).data;
+    for (const to of ['accepted', 'preparing', 'ready', 'served']) await staff.kitchen.ok('POST', `/orders/${order.id}/status`, { to });
+    const board = await staff.kitchen.ok<Any>('GET', '/kitchen/board');
+    expect(board.done.map((o: Any) => o.id)).toContain(order.id);
   });
   it('blocks cross-site writes', async () => {
     const res = await staff.owner.raw('/api/v1/auth/logout', { method: 'POST', headers: { origin: 'https://evil.example' } });

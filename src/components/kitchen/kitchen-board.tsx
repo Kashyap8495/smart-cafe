@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bell, BellOff, Clock, Flag, Star, Utensils, Wifi, WifiOff } from 'lucide-react';
 import { toast } from 'sonner';
@@ -14,6 +13,7 @@ import { api, qs } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
 import type { OrderItemView, OrderView } from '@/modules/orders/queries';
 import type { StaffUser } from '@/server/auth';
+import { hasAdminAccess } from '@/constants/permissions';
 
 interface Board {
   open: OrderView[];
@@ -34,6 +34,7 @@ const NEXT: Record<string, { to: string; label: string }> = {
   placed: { to: 'accepted', label: 'Accept' },
   accepted: { to: 'preparing', label: 'Start preparing' },
   preparing: { to: 'ready', label: 'Mark ready' },
+  ready: { to: 'served', label: 'Completed' },
 };
 const RANK: Record<string, number> = { placed: 0, accepted: 1, preparing: 2, ready: 3 };
 const minutesSince = (iso: string, now: number) => Math.max(0, Math.floor((now - new Date(iso).getTime()) / 60_000));
@@ -67,6 +68,8 @@ export function KitchenBoard({ user }: { user: StaffUser }) {
   const [availability, setAvailability] = useState(false);
   const seen = useRef<Set<string> | null>(null);
   const operate = user.permissions.includes('kitchen.operate');
+  // Inside the admin shell, its header already has the account menu and the way back.
+  const embedded = hasAdminAccess(user.permissions);
 
   const { connected, pollMs } = useRealtime('/auth/socket-token', ['kitchen', 'notifications']);
   const q = useQuery({ queryKey: ['kitchen', sectionId], queryFn: () => api<Board>(`/kitchen/board${qs({ sectionId })}`), refetchInterval: pollMs });
@@ -100,8 +103,8 @@ export function KitchenBoard({ user }: { user: StaffUser }) {
   });
 
   return (
-    <div className="dark min-h-dvh bg-zinc-950 text-zinc-50">
-      <header className="sticky top-0 z-20 flex flex-wrap items-center gap-2 border-b border-zinc-800 bg-zinc-950/95 px-3 py-2">
+    <div className={cn('dark bg-zinc-950 text-zinc-50', embedded ? 'min-h-[calc(100dvh-6rem)] rounded-xl' : 'min-h-dvh')}>
+      <header className={cn('sticky z-20 flex flex-wrap items-center gap-2 border-b border-zinc-800 bg-zinc-950/95 px-3 py-2', embedded ? 'top-14 rounded-t-xl' : 'top-0')}>
         <h1 className="mr-2 text-xl font-bold">Kitchen</h1>
         <NativeSelect aria-label="Kitchen section" value={sectionId} onChange={(e) => setSectionId(e.target.value)}>
           <option value="">All sections</option>
@@ -115,8 +118,7 @@ export function KitchenBoard({ user }: { user: StaffUser }) {
         <span className={cn('flex items-center gap-1.5 text-sm font-semibold', connected ? 'text-emerald-400' : 'text-amber-400')} role="status">
           {connected ? <Wifi className="size-4" /> : <WifiOff className="size-4" />} {connected ? 'Live' : 'Reconnecting, refreshing every 5s'}
         </span>
-        {user.permissions.includes('dashboard.view') && <Button asChild variant="ghost"><Link href="/admin">Admin</Link></Button>}
-        <UserMenu user={user} />
+        {!embedded && <UserMenu user={user} />}
       </header>
 
       {q.isLoading ? <Loading rows={5} /> : q.error ? <ErrorState error={q.error} retry={() => q.refetch()} /> : (
@@ -166,7 +168,7 @@ export function KitchenBoard({ user }: { user: StaffUser }) {
                               {i.instructions && <p className="flex items-center gap-1 text-sm font-semibold text-amber-300"><Flag className="size-3.5" /> {i.instructions}</p>}
                               {i.cancelReason && <p className="text-xs text-red-300">{i.cancelReason}</p>}
                               {operate && NEXT[i.status] && items.filter((x) => x.status in RANK).length > 1 && (
-                                <button className="mt-1 text-xs font-semibold text-sky-300 underline" onClick={() => move(order, NEXT[i.status].to, [i])}>{NEXT[i.status].label} this item</button>
+                                <button className="mt-1 text-xs font-semibold text-sky-300 underline" onClick={() => move(order, NEXT[i.status].to, [i])}>{i.status === 'ready' ? 'Complete' : NEXT[i.status].label} this item</button>
                               )}
                             </li>
                           ))}

@@ -30,7 +30,6 @@ beforeAll(async () => {
   await db.connect();
   owner = new Client(APP);
   await owner.ok('POST', '/auth/login', { email: 'owner@dailybrew.example', password: TEST_PASSWORD });
-  await owner.ok('PATCH', '/settings', { requireSessionActivation: false });
   menu = await owner.ok('GET', '/public/menu');
 }, 240_000);
 

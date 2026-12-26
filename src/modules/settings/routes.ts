@@ -42,7 +42,6 @@ const settingsSchema = z
     currency: z.enum(['INR']),
     timezone: z.string().refine((tz) => Intl.supportedValuesOf('timeZone').includes(tz) || tz === 'Asia/Kolkata', 'Unknown timezone'),
     orderingEnabled: z.boolean(),
-    requireSessionActivation: z.boolean(),
     minOrderAmount: z.number().int().min(0),
     defaultPrepMinutes: z.number().int().min(1).max(240),
     requestCooldownSeconds: z.number().int().min(0).max(3600),

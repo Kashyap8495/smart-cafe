@@ -23,7 +23,6 @@ export interface GuestState {
   ended: boolean;
   sessionStatus: string | null;
   customer: { name: string; mobile: string } | null;
-  needsCode: boolean;
   canGiveFeedback: boolean;
 }
 
@@ -46,7 +45,6 @@ interface Props {
 export function CartSheet({ open, onClose, cart, data, guest, onEdit, onPlaced }: Props) {
   const [step, setStep] = useState<'cart' | 'details'>('cart');
   const [notes, setNotes] = useState('');
-  const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   // One key per cart attempt: retries after a lost response return the same order instead of a duplicate.
   const attempt = useRef<{ fingerprint: string; key: string } | null>(null);
@@ -70,7 +68,7 @@ export function CartSheet({ open, onClose, cart, data, guest, onEdit, onPlaced }
     setBusy(true);
     try {
       const order = await api<{ orderNumber: number }>('/guest/orders', {
-        body: { items: cart.lines.map(({ key: _key, ...l }) => (void _key, l)), notes, idempotencyKey: attempt.current.key, ...(guest.needsCode ? { joinCode: code } : {}) },
+        body: { items: cart.lines.map(({ key: _key, ...l }) => (void _key, l)), notes, idempotencyKey: attempt.current.key },
       });
       cart.clear();
       setNotes('');
@@ -167,18 +165,13 @@ export function CartSheet({ open, onClose, cart, data, guest, onEdit, onPlaced }
               </div>
             </div>
             <div className="safe-bottom space-y-2 border-t bg-card p-4">
-              {guest.needsCode && (
-                <Field label="Table code (ask our staff)">
-                  <Input inputMode="numeric" maxLength={4} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} className="h-11 text-center text-lg tracking-[0.5em]" />
-                </Field>
-              )}
               {guest.customer && (
                 <p className="text-sm text-muted-foreground">
                   Ordering as <strong>{guest.customer.name}</strong> · {guest.customer.mobile}{' '}
                   <button className="underline" onClick={startDetails}>Change</button>
                 </p>
               )}
-              <Busy busy={busy} disabled={invalid || closed || (guest.needsCode && code.length !== 4)} className="h-12 w-full rounded-full text-base" onClick={() => (guest.customer ? place() : startDetails())}>
+              <Busy busy={busy} disabled={invalid || closed} className="h-12 w-full rounded-full text-base" onClick={() => (guest.customer ? place() : startDetails())}>
                 {closed ? (data.status.isOpen ? 'Ordering is paused' : 'The café is closed') : `Place order · ${money(bill.total)}`}
               </Busy>
             </div>

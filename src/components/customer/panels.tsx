@@ -110,17 +110,16 @@ const REQUESTS = [
   ['other', BellRing],
 ] as const;
 
-export function ServicePanel({ guest, pollMs }: { guest: GuestState; pollMs: number }) {
+export function ServicePanel({ pollMs }: { pollMs: number }) {
   const client = useQueryClient();
   const [note, setNote] = useState('');
-  const [code, setCode] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const q = useQuery({ queryKey: ['guest-requests'], queryFn: () => api<{ id: string; type: string; status: string; createdAt: string }[]>('/guest/requests'), refetchInterval: pollMs });
 
   async function send(type: string) {
     setBusy(type);
     try {
-      await api('/guest/requests', { body: { type, note, ...(code.length === 4 ? { joinCode: code } : {}) } });
+      await api('/guest/requests', { body: { type, note } });
       setNote('');
       toast.success(`${REQUEST_LABEL[type]}: our team has been told`);
       await client.invalidateQueries({ queryKey: ['guest-requests'] });
@@ -134,24 +133,6 @@ export function ServicePanel({ guest, pollMs }: { guest: GuestState; pollMs: num
   return (
     <div className="mx-auto max-w-xl space-y-4 p-4">
       <h2 className="text-xl font-semibold">How can we help?</h2>
-      {guest.needsCode && (
-        <form
-          className="flex gap-2"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            try {
-              await api('/guest/join', { body: { joinCode: code } });
-              await client.invalidateQueries({ queryKey: ['guest-me'] });
-              toast.success('Table verified');
-            } catch (error) {
-              toast.error((error as Error).message);
-            }
-          }}
-        >
-          <Input inputMode="numeric" maxLength={4} aria-label="Table code" placeholder="Table code from our staff" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
-          <Button type="submit" disabled={code.length !== 4}>Verify</Button>
-        </form>
-      )}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {REQUESTS.map(([type, Icon]) => (
           <Busy key={type} variant="outline" busy={busy === type} onClick={() => send(type)} className="h-20 flex-col gap-1.5 rounded-2xl bg-card">

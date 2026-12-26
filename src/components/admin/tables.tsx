@@ -78,9 +78,6 @@ function TableDetail({ table, all, permissions, onClose, onEdit }: { table: Tabl
           </div>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={onEdit}><Pencil /> Edit table and staff</Button>
-            {!session && table.isActive && table.status !== 'maintenance' && (
-              <Button size="sm" onClick={() => run(async () => { const r = await api<{ joinCode: string }>('/sessions/activate', { body: { tableId: table.id } }); toast.info(`Guest table code: ${r.joinCode}`, { duration: 20_000 }); }, 'Table opened')}>Activate table</Button>
-            )}
           </div>
           {movable && (
             <div className="flex flex-wrap gap-2 rounded-lg border p-3">
