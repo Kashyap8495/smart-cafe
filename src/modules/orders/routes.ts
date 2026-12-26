@@ -16,6 +16,7 @@ import { publish, ALL_INTERNAL, notify } from '@/server/events';
 import { route } from '@/server/router';
 import { tx } from '@/database';
 import { listOrders } from './queries';
+import { localParts } from '@/lib/time';
 import { createOrder, flagDelayedOrders, modifyItem, transitionItems, updateOrder } from './service';
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -133,7 +134,8 @@ export const orderRoutes = [
     const base = { cafeId: user.cafeId, sectionId: query.sectionId, oldestFirst: true, limit: 100 };
     const [open, done, sections] = await Promise.all([
       listOrders({ ...base, statuses: ['placed', 'accepted', 'preparing', 'partially_ready', 'ready'] }, 'kitchen'),
-      listOrders({ ...base, oldestFirst: false, limit: 20, statuses: ['served', 'completed', 'rejected', 'cancelled', 'partially_cancelled'] }, 'kitchen'),
+      // Finished tickets clear off the board each day; history stays under Orders.
+      listOrders({ ...base, from: localParts(new Date(), cafe.settings.timezone).date, timezone: cafe.settings.timezone, oldestFirst: false, limit: 20, statuses: ['served', 'completed', 'rejected', 'cancelled', 'partially_cancelled'] }, 'kitchen'),
       db().KitchenSections.findAll({ where: { cafeId: user.cafeId }, order: [['sortOrder', 'ASC']] }),
     ]);
     return { open: open.rows, done: done.rows, sections, delayedMinutes: cafe.settings.delayedOrderMinutes, sound: cafe.settings.kitchenSound, now: new Date() };
