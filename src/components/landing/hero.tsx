@@ -1,8 +1,9 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { ArrowRight, QrCode } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { BRAND } from '@/config/brand';
 import { PHOTOS } from '@/lib/photos';
 
@@ -28,7 +29,7 @@ function Photo({ src, alt, label, className, delay, drift, position = 'center', 
   );
 }
 
-export function Hero({ onScan }: { onScan: () => void }) {
+export function Hero() {
   const { scrollY } = useScroll();
   const sceneY = useTransform(scrollY, [0, 600], [0, 60]);
   const bgY = useTransform(scrollY, [0, 600], [0, 120]);
@@ -55,9 +56,9 @@ export function Hero({ onScan }: { onScan: () => void }) {
           </motion.h1>
           <motion.p variants={rise} className="mt-6 max-w-lg text-lg xl:text-xl text-[#faf7f2]/80">{BRAND.tagline}</motion.p>
           <motion.div variants={rise} className="mt-8 flex flex-wrap items-center gap-3">
-            <button type="button" onClick={onScan} className="group inline-flex items-center gap-2 rounded-full bg-[#e0a96d] px-7 py-3.5 font-bold text-[#2b2118] shadow-[0_8px_0_#9a6a3a] transition active:translate-y-1 active:shadow-[0_4px_0_#9a6a3a]">
-              <QrCode className="size-5" /> Scan &amp; order <ArrowRight className="size-4 transition group-hover:translate-x-1" />
-            </button>
+            <Link href="/menu" className="group inline-flex items-center gap-2 rounded-full bg-[#e0a96d] px-7 py-3.5 font-bold text-[#2b2118] shadow-[0_8px_0_#9a6a3a] transition active:translate-y-1 active:shadow-[0_4px_0_#9a6a3a]">
+              See our menu <ArrowRight className="size-4 transition group-hover:translate-x-1" />
+            </Link>
             <a href={BRAND.directionsUrl} target="_blank" rel="noreferrer" className="rounded-full border border-[#faf7f2]/35 px-6 py-3.5 font-semibold backdrop-blur transition hover:bg-white/10">Get directions</a>
           </motion.div>
           <motion.p variants={rise} className="mt-8 text-sm text-[#faf7f2]/60">Dine in · Takeaway · Delivery</motion.p>
