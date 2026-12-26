@@ -4,12 +4,12 @@ import { BRAND } from '@/config/brand';
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 /** Address, hours and map, shared by the home and contact pages. */
-export function Visit({ title, heading: Heading = 'h2' }: { title: string; heading?: 'h1' | 'h2' }) {
+export function Visit({ title }: { title: string }) {
   return (
     <section id="visit" className="scroll-mt-6 bg-secondary px-5 py-20 sm:px-8 lg:px-14">
       <div className="mx-auto grid max-w-[88rem] gap-10 lg:grid-cols-[1fr_1.2fr]">
         <div>
-          <Heading className="font-display text-4xl font-semibold sm:text-5xl">{title}</Heading>
+          <h2 className="font-display text-4xl font-semibold sm:text-5xl">{title}</h2>
           <address className="mt-6 flex gap-3 text-lg not-italic">
             <MapPin className="mt-1 size-5 shrink-0 text-primary" />
             <span>{BRAND.name}<br />{BRAND.address.map((l) => <span key={l} className="block text-muted-foreground">{l}</span>)}</span>

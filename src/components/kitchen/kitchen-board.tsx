@@ -103,8 +103,8 @@ export function KitchenBoard({ user }: { user: StaffUser }) {
   });
 
   return (
-    <div className={cn('bg-background text-foreground', embedded ? 'min-h-[calc(100dvh-6rem)]' : 'min-h-dvh')}>
-      <header className={cn('sticky z-20 flex flex-wrap items-center gap-2 border bg-card px-3 py-2', embedded ? 'top-14 rounded-xl' : 'top-0')}>
+    <div className={cn('flex flex-col bg-background text-foreground', embedded ? 'h-[calc(100dvh-5rem)] sm:h-[calc(100dvh-6rem)]' : 'h-dvh px-3 pt-3')}>
+      <header className="flex flex-wrap items-center gap-2 rounded-xl border bg-card px-3 py-2">
         <h1 className="mr-2 font-display text-xl font-semibold">Kitchen</h1>
         <NativeSelect aria-label="Kitchen section" value={sectionId} onChange={(e) => setSectionId(e.target.value)}>
           <option value="">All sections</option>
@@ -122,12 +122,12 @@ export function KitchenBoard({ user }: { user: StaffUser }) {
       </header>
 
       {q.isLoading ? <Loading rows={5} /> : q.error ? <ErrorState error={q.error} retry={() => q.refetch()} /> : (
-        <div className="grid auto-cols-[minmax(250px,1fr)] grid-flow-col gap-3 overflow-x-auto py-3">
+        <div className="grid min-h-0 flex-1 auto-cols-[minmax(250px,1fr)] grid-flow-col grid-rows-1 gap-3 overflow-x-auto py-3">
           {COLUMNS.map((column) => {
             const list = tickets.filter((t) => t.column === column.key && t.items.length);
             return (
-              <section key={column.key} aria-label={column.title} className="min-h-[60dvh] rounded-xl bg-muted p-2">
-                <h2 className={cn('mb-2 flex justify-between border-b-4 pb-1 text-base font-bold', column.accent)}>
+              <section key={column.key} aria-label={column.title} className="min-h-0 overflow-y-auto rounded-xl bg-muted px-2 pb-2">
+                <h2 className={cn('sticky top-0 z-10 mb-2 flex justify-between border-b-4 bg-muted pb-1 pt-2 text-base font-bold', column.accent)}>
                   {column.title} <span>{list.length}</span>
                 </h2>
                 <ul className="space-y-2">

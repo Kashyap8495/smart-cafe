@@ -1,3 +1,4 @@
+import { PageHero } from '@/components/landing/page-hero';
 import { SiteFooter } from '@/components/landing/site-footer';
 import { SiteHeader } from '@/components/landing/site-header';
 import { Visit } from '@/components/landing/visit';
@@ -8,7 +9,10 @@ export default function ContactPage() {
   return (
     <>
       <SiteHeader />
-      <main><Visit title="Contact us" heading="h1" /></main>
+      <main>
+        <PageHero title="Contact us" text="Call us, or drop by. We are on VIP Road in Vesu." photo="/photos/cafe-interior.webp" />
+        <Visit title="Find us" />
+      </main>
       <SiteFooter />
     </>
   );

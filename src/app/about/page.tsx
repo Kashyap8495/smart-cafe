@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { PageHero } from '@/components/landing/page-hero';
 import { SiteFooter } from '@/components/landing/site-footer';
 import { SiteHeader } from '@/components/landing/site-header';
 import { Img } from '@/components/shared/ui';
@@ -11,9 +12,10 @@ export default function AboutPage() {
     <>
       <SiteHeader />
       <main>
+        <PageHero title={`About ${BRAND.name}`} text={BRAND.tagline} photo="/photos/indian.webp" />
         <section className="mx-auto grid max-w-[88rem] items-center gap-10 px-5 py-14 sm:px-8 lg:grid-cols-2 lg:px-14">
           <div>
-            <h1 className="font-display text-4xl font-semibold sm:text-5xl">About {BRAND.name}</h1>
+            <h2 className="font-display text-3xl font-semibold sm:text-4xl">Who we are</h2>
             <p className="mt-5 max-w-xl text-lg text-muted-foreground">
               {BRAND.name} is a restaurant on VIP Road in Vesu, Surat. We cook North Indian, Chinese, Italian and Mexican food fresh, and serve it at your table.
             </p>
