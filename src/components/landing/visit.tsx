@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { MapPin, Navigation, Phone } from 'lucide-react';
 import { BRAND } from '@/config/brand';
 import { Reveal } from './reveal';
+import { TileMap } from './tile-map';
 
 const span = (mins: number) => (mins >= 60 ? `${Math.floor(mins / 60)} h ${mins % 60} min` : `${mins} min`);
 
@@ -76,8 +77,9 @@ export function Visit({ title }: { title: string }) {
             <a href={BRAND.phoneHref} className="inline-flex items-center gap-2 rounded-full border border-primary/40 px-6 py-3 font-semibold text-primary transition hover:bg-primary/5"><Phone className="size-4" /> {BRAND.phone}</a>
           </div>
         </Reveal>
-        <Reveal from="right" className="min-h-80 overflow-hidden rounded-3xl border bg-card shadow-lg">
-          <iframe title={`Map showing ${BRAND.name}`} src={BRAND.mapEmbedUrl} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="size-full min-h-80 border-0" />
+        <Reveal from="right" className="relative min-h-80 overflow-hidden rounded-3xl border bg-card shadow-lg md:max-lg:min-h-[26rem]">
+          <iframe title={`Map showing ${BRAND.name}`} src={BRAND.mapEmbedUrl} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="absolute inset-0 size-full border-0 max-lg:hidden" />
+          <TileMap className="lg:hidden" />
         </Reveal>
       </div>
     </section>

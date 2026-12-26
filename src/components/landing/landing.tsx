@@ -57,11 +57,12 @@ export function Landing({ popular, sections, reviews }: { popular: Dish[]; secti
   // three copies, so the strip can loop by sliding exactly one third
   const ticker = [...TICKER, ...TICKER, ...TICKER];
 
-  const info: { icon: typeof Clock; label: string; value: string; tone?: string; href?: string }[] = [
-    { icon: Clock, label: 'Today', value: status ? status.text : BRAND.hoursLabel, tone: status ? (status.open ? 'text-emerald-700' : 'text-amber-700') : '' },
-    { icon: MapPin, label: 'Find us', value: BRAND.address.join(', '), href: BRAND.directionsUrl },
-    { icon: Phone, label: 'Call us', value: BRAND.phone, href: BRAND.phoneHref },
-    { icon: Star, label: 'Google rating', value: `${BRAND.googleRating.value} ★ (${BRAND.googleRating.count} reviews) · ${formatMoney(BRAND.costForTwo * 100)} for two` },
+  // `short` is what fits in the small tiles on a phone or tablet
+  const info: { icon: typeof Clock; label: string; value: string; short: string[]; tone?: string; href?: string }[] = [
+    { icon: Clock, label: 'Today', value: status ? status.text : BRAND.hoursLabel, short: status ? status.text.split(' · ') : [BRAND.hoursLabel], tone: status ? (status.open ? 'text-emerald-700' : 'text-amber-700') : '' },
+    { icon: MapPin, label: 'Find us', value: BRAND.address.join(', '), short: ['VIP Road, Vesu', 'Get directions'], href: BRAND.directionsUrl },
+    { icon: Phone, label: 'Call us', value: BRAND.phone, short: [BRAND.phone.replace('+91 ', ''), 'Tap to call'], href: BRAND.phoneHref },
+    { icon: Star, label: 'Google rating', value: `${BRAND.googleRating.value} ★ (${BRAND.googleRating.count} reviews) · ${formatMoney(BRAND.costForTwo * 100)} for two`, short: [`${BRAND.googleRating.value} ★ (${BRAND.googleRating.count})`, `${formatMoney(BRAND.costForTwo * 100)} for two`] },
   ];
 
   return (
@@ -72,19 +73,21 @@ export function Landing({ popular, sections, reviews }: { popular: Dish[]; secti
         <Hero />
 
         {/* at-a-glance cards, floating over the hero edge */}
-        <section className="relative z-10 -mt-24 px-5 sm:px-8 lg:px-14">
-          <motion.ul {...inView} variants={stagger} className="mx-auto grid max-w-[88rem] gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+        <section className="relative z-10 -mt-24 px-5 max-lg:-mt-8 max-sm:px-4 sm:px-8 lg:px-14">
+          <motion.ul {...inView} variants={stagger} className="mx-auto grid max-w-[88rem] grid-cols-2 max-lg:gap-px max-lg:overflow-hidden max-lg:rounded-3xl max-lg:border max-lg:bg-border max-lg:shadow-[0_16px_36px_rgb(60_40_20/0.18)] md:grid-cols-4 lg:gap-5">
             {info.map((i) => {
               const body = (
                 <>
                   <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground"><i.icon className="size-5" /></span>
                   <span className="min-w-0">
                     <span className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">{i.label}</span>
-                    <span className={`block font-semibold leading-snug ${i.tone ?? ''}`}>{i.value}</span>
+                    <span className={`block font-semibold leading-snug max-lg:hidden ${i.tone ?? ''}`}>{i.value}</span>
+                    <span className={`block text-[15px] font-bold leading-snug lg:hidden ${i.tone ?? ''}`}>{i.short[0]}</span>
+                    {i.short[1] && <span className="mt-0.5 block text-xs text-muted-foreground lg:hidden">{i.short[1]}</span>}
                   </span>
                 </>
               );
-              const cls = 'flex h-full items-center gap-4 rounded-2xl border bg-card p-5 shadow-[0_10px_30px_rgb(60_40_20/0.12)] transition hover:-translate-y-1 hover:shadow-[0_18px_40px_rgb(60_40_20/0.18)]';
+              const cls = 'flex h-full items-center gap-4 rounded-2xl border bg-card p-5 shadow-[0_10px_30px_rgb(60_40_20/0.12)] transition hover:-translate-y-1 hover:shadow-[0_18px_40px_rgb(60_40_20/0.18)] max-lg:flex-col max-lg:justify-start max-lg:gap-2 max-lg:rounded-none max-lg:border-0 max-lg:px-3 max-lg:py-4 max-lg:text-center max-lg:shadow-none max-lg:hover:translate-y-0';
               return (
                 <motion.li key={i.label} variants={rise}>
                   {i.href ? <a href={i.href} target={i.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer" className={cls}>{body}</a> : <div className={cls}>{body}</div>}

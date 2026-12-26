@@ -35,11 +35,11 @@ export default function ContactPage() {
           {WAYS.map((w, i) => (
             <li key={w.title}>
               <Reveal delay={i * 0.15} className="h-full">
-                <Link href={w.href} target={w.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer" className={`group relative flex h-full min-h-60 flex-col overflow-hidden rounded-[2rem] p-7 shadow-xl transition hover:-translate-y-2 ${w.colour}`}>
+                <Link href={w.href} target={w.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer" className={`group relative flex h-full min-h-60 flex-col overflow-hidden rounded-[2rem] p-7 shadow-xl md:max-lg:p-5 transition hover:-translate-y-2 ${w.colour}`}>
                   <w.icon aria-hidden className="absolute -right-6 -top-6 size-36 opacity-15 transition duration-500 group-hover:-rotate-12 group-hover:scale-110" />
                   <h2 className="font-display text-3xl font-semibold">{w.title}</h2>
-                  <p className="mt-3 text-lg opacity-85">{w.text}</p>
-                  <span className="mt-auto inline-flex w-fit items-center gap-2 rounded-full border border-current px-5 py-2.5 font-bold"><w.icon className="size-4" /> {w.action}</span>
+                  <p className="mb-6 mt-3 text-lg opacity-85 md:max-lg:text-base">{w.text}</p>
+                  <span className="mt-auto inline-flex w-fit items-center gap-2 rounded-full border border-current px-5 py-2.5 font-bold md:max-lg:w-full md:max-lg:justify-center md:max-lg:whitespace-nowrap md:max-lg:px-2 md:max-lg:text-sm"><w.icon className="size-4" /> {w.action}</span>
                 </Link>
               </Reveal>
             </li>

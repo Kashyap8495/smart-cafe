@@ -17,10 +17,10 @@ const GUESTS = ['the friend who is always hungry', 'the family that cannot agree
 
 /** Photos that land on the table as the invitation is read. */
 const SNAPS = [
-  { photo: '/photos/college-table.webp', note: 'Bring your people', at: 0.3, tilt: -7, from: -1, place: 'left-[3%] top-[1%] lg:left-[6%] lg:top-[14%]' },
-  { photo: PHOTOS.chinese, note: 'Wok, still hot', at: 0.45, tilt: 8, from: 1, place: 'right-[3%] top-[2%] lg:right-[6%] lg:top-[18%]' },
-  { photo: PHOTOS.indian, note: 'Kulcha, coming', at: 0.6, tilt: -4, from: 1, place: 'bottom-[1%] right-[8%] lg:bottom-[10%] lg:right-[12%]' },
-  { photo: PHOTOS.pizza, note: 'Just a little bite', at: 0.68, tilt: 6, from: -1, place: 'bottom-[1.5%] left-[6%] lg:bottom-[9%] lg:left-[11%]' },
+  { photo: '/photos/college-table.webp', note: 'Bring your people', at: 0.3, tilt: -7, from: -1, place: 'left-[3%] top-[var(--near)] lg:left-[6%] lg:top-[14%]' },
+  { photo: PHOTOS.chinese, note: 'Wok, still hot', at: 0.45, tilt: 8, from: 1, place: 'right-[3%] top-[var(--near)] lg:right-[6%] lg:top-[18%]' },
+  { photo: PHOTOS.indian, note: 'Kulcha, coming', at: 0.6, tilt: -4, from: 1, place: 'bottom-[var(--near)] right-[6%] lg:bottom-[10%] lg:right-[12%]' },
+  { photo: PHOTOS.pizza, note: 'Just a little bite', at: 0.68, tilt: 6, from: -1, place: 'bottom-[var(--near)] left-[4%] lg:bottom-[9%] lg:left-[11%]' },
 ];
 
 /** Fades and lifts its content in over one stretch of the scroll. */
@@ -35,7 +35,7 @@ function Snap({ snap, progress }: { snap: (typeof SNAPS)[number]; progress: Moti
   const x = useTransform(progress, range, [`${snap.from * 60}vw`, '0vw']);
   const rotate = useTransform(progress, range, [snap.tilt + snap.from * 40, snap.tilt]);
   return (
-    <motion.figure style={{ x, rotate }} className={`absolute w-[29vw] max-w-[17rem] bg-white p-2 pb-1 shadow-[0_24px_40px_rgb(0_0_0/0.5)] sm:p-3 sm:pb-1 lg:w-[19vw] ${snap.place}`}>
+    <motion.figure style={{ x, rotate }} className={`absolute w-[min(36vw,19svh)] max-w-[17rem] sm:w-[29vw] bg-white p-2 pb-1 shadow-[0_24px_40px_rgb(0_0_0/0.5)] sm:p-3 sm:pb-1 lg:w-[19vw] ${snap.place}`}>
       <span className="relative block aspect-[4/3]">
         <Image src={snap.photo} alt="" fill sizes="(max-width: 1024px) 34vw, 272px" className="object-cover" />
       </span>
@@ -62,30 +62,30 @@ export function Invitation() {
 
   return (
     <section ref={section} aria-label="Your invitation" className="relative h-[320svh] bg-[#3a2416] motion-reduce:h-auto">
-      <div className="sticky top-0 flex h-svh items-center justify-center overflow-clip bg-[repeating-linear-gradient(92deg,#3a2416_0_90px,#412919_90px_180px,#352014_180px_270px)] px-5 motion-reduce:static motion-reduce:h-auto motion-reduce:min-h-svh motion-reduce:py-40">
+      <div className="sticky top-0 flex h-svh items-center justify-center overflow-clip bg-[repeating-linear-gradient(92deg,#3a2416_0_90px,#412919_90px_180px,#352014_180px_270px)] px-5 [--near:max(0.5rem,calc(50%_-_17.5rem_-_27vw))] sm:[--near:max(0.5rem,calc(50%_-_20rem_-_22vw))] motion-reduce:static motion-reduce:h-auto motion-reduce:min-h-svh motion-reduce:py-40">
         {/* warm lamp light over the table */}
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgb(255_200_130/0.22),transparent_55%,rgb(0_0_0/0.55))]" />
 
         {SNAPS.map((snap) => <div key={snap.note} className="contents motion-reduce:hidden"><Snap snap={snap} progress={p} /></div>)}
 
         <motion.div style={{ scale: cardScale, opacity: cardFade }} className="relative z-10 w-full max-w-md rounded-md bg-[#fbf5e9] p-2 text-center text-[#2b2118] shadow-[0_30px_60px_rgb(0_0_0/0.55)] motion-reduce:!transform-none motion-reduce:!opacity-100 sm:max-w-lg">
-          <div className="rounded border-[3px] border-double border-[#c9974f] px-5 py-6 sm:px-10 sm:py-8">
-            <h2 className="font-display text-3xl font-semibold italic text-[#8a4b1f] sm:text-4xl">You are invited</h2>
+          <div className="rounded border-[3px] border-double border-[#c9974f] px-5 py-6 sm:px-10 sm:py-8 max-lg:[@media(max-height:700px)]:py-3">
+            <h2 className="font-display text-3xl font-semibold italic text-[#8a4b1f] sm:text-4xl max-lg:[@media(max-height:700px)]:text-2xl">You are invited</h2>
             <p className="mt-2 text-sm sm:text-base">Come as you are, and bring</p>
-            <ul className="mt-3 space-y-2">
+            <ul className="mt-3 space-y-2 max-lg:[@media(max-height:700px)]:mt-2 max-lg:[@media(max-height:700px)]:space-y-1">
               {GUESTS.map((guest, i) => (
-                <li key={guest}><Appear progress={p} at={0.3 + i * 0.13} className="font-display text-lg font-semibold leading-snug sm:text-2xl">{guest}</Appear></li>
+                <li key={guest}><Appear progress={p} at={0.3 + i * 0.13} className="font-display text-lg font-semibold leading-snug sm:text-2xl max-lg:[@media(max-height:700px)]:text-base">{guest}</Appear></li>
               ))}
             </ul>
             <Appear progress={p} at={0.68}>
-              <p className="mx-auto mt-4 max-w-sm border-t border-[#c9974f]/50 pt-4 text-sm sm:text-base">We will keep the wok hot, the kulcha coming and your table ready.</p>
+              <p className="mx-auto mt-4 max-w-sm border-t border-[#c9974f]/50 pt-4 text-sm sm:text-base max-lg:[@media(max-height:700px)]:mt-2 max-lg:[@media(max-height:700px)]:pt-2 max-lg:[@media(max-height:700px)]:text-xs">We will keep the wok hot, the kulcha coming and your table ready.</p>
             </Appear>
-            <Appear progress={p} at={0.76} className="mt-5">
-              <motion.a href={BRAND.phoneHref} style={{ pointerEvents: clickable }} className="inline-flex items-center gap-2 rounded-full bg-[#8a2f16] px-6 py-3 text-sm font-bold text-[#fbf5e9] transition hover:brightness-125 motion-reduce:!pointer-events-auto"><Phone className="size-4" /> Say you are coming</motion.a>
+            <Appear progress={p} at={0.76} className="mt-5 max-lg:[@media(max-height:700px)]:mt-3">
+              <motion.a href={BRAND.phoneHref} style={{ pointerEvents: clickable }} className="inline-flex items-center gap-2 rounded-full bg-[#8a2f16] px-6 py-3 text-sm font-bold text-[#fbf5e9] max-lg:[@media(max-height:700px)]:py-2 transition hover:brightness-125 motion-reduce:!pointer-events-auto"><Phone className="size-4" /> Say you are coming</motion.a>
               <p className="mt-2 text-xs text-[#6b5a48]">{BRAND.locality} · Every day, {BRAND.hoursLabel}</p>
             </Appear>
           </div>
-          <motion.p aria-hidden style={{ scale: stampScale, opacity: stampFade }} className="absolute -right-3 -top-4 -rotate-12 rounded-md border-4 border-[#8a2f16] bg-[#fbf5e9]/90 px-3 py-1 font-display text-lg font-semibold text-[#8a2f16] sm:text-xl">Table ready</motion.p>
+          <motion.p aria-hidden style={{ scale: stampScale, opacity: stampFade }} className="absolute -right-3 -top-4 -rotate-12 rounded-md border-4 border-[#8a2f16] bg-[#fbf5e9]/90 px-3 py-1 font-display text-lg font-semibold text-[#8a2f16] sm:text-xl max-lg:[@media(max-height:700px)]:-top-7 max-lg:[@media(max-height:700px)]:text-sm">Table ready</motion.p>
         </motion.div>
 
         {/* the sealed envelope it arrives in */}
@@ -262,7 +262,7 @@ export function Evening() {
           </motion.p>
           <h2 className="relative px-5 pt-8 text-center font-display text-2xl italic text-[#e0a96d] sm:text-3xl">An evening at our table</h2>
           <div className="relative flex w-full flex-1 flex-col items-center justify-center gap-4 px-5 [--table:min(94svh,48vw)] lg:flex-row lg:justify-start lg:gap-10 lg:pl-[calc(var(--table)*0.76)] lg:pr-12">
-            <div className="relative aspect-square w-[min(88vw,46svh)] shrink-0 lg:absolute lg:left-0 lg:top-1/2 lg:w-[var(--table)] lg:-translate-x-1/2 lg:-translate-y-[55%]">
+            <div className="relative aspect-square w-[min(112vw,calc(100svh_-_24rem))] shrink-0 max-lg:-mt-[min(12vw,3rem)] lg:absolute lg:left-0 lg:top-1/2 lg:w-[var(--table)] lg:-translate-x-1/2 lg:-translate-y-[55%]">
               <div className="absolute inset-[18%] rotate-90 lg:inset-0 lg:rotate-0">
                 {/* the wooden turntable */}
                 <motion.div style={{ rotate: turn }} className="absolute inset-0">
@@ -276,8 +276,8 @@ export function Evening() {
             <ol className="grid w-full max-w-xl text-center lg:mr-auto lg:text-left min-[1800px]:max-w-3xl">
               {COURSES.map((c, i) => (
                 <motion.li key={c.title} aria-hidden={i !== active} initial={false} animate={i === active ? { opacity: 1, y: 0, filter: 'blur(0px)' } : { opacity: 0, y: i < active ? -40 : 40, filter: 'blur(8px)' }} transition={{ duration: 0.45 }} className={`col-start-1 row-start-1 ${i === active ? '' : 'pointer-events-none'}`}>
-                  <h3 className="font-display text-3xl font-semibold sm:text-5xl xl:text-6xl min-[1800px]:text-7xl text-balance">{c.title}</h3>
-                  <p className="mx-auto mt-3 max-w-md text-base text-[#faf7f2]/85 sm:text-xl lg:mx-0 min-[1800px]:max-w-xl min-[1800px]:text-2xl">{c.text}</p>
+                  <h3 className="font-display text-4xl font-semibold sm:text-5xl xl:text-6xl min-[1800px]:text-7xl text-balance">{c.title}</h3>
+                  <p className="mx-auto mt-3 max-w-md text-[17px] text-[#faf7f2]/85 sm:text-xl lg:mx-0 min-[1800px]:max-w-xl min-[1800px]:text-2xl">{c.text}</p>
                   <ul className="mt-4 flex flex-wrap justify-center gap-2 lg:justify-start">
                     {c.tags.map((t, n) => (
                       <motion.li key={t} initial={false} animate={{ opacity: i === active ? 1 : 0, scale: i === active ? 1 : 0.4 }} transition={{ type: 'spring', stiffness: 300, damping: 18, delay: i === active ? 0.15 + n * 0.08 : 0 }} className="rounded-full border border-white/30 bg-white/10 px-3 py-1 text-sm">{t}</motion.li>

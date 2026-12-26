@@ -27,8 +27,8 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
         <nav aria-label="Site" className="hidden items-center gap-1 text-sm font-medium md:flex">
           {LINKS.map((l) => <Link key={l.href} href={l.href} aria-current={path === l.href ? 'page' : undefined} className={cn('rounded-full px-3 py-1.5', path !== l.href ? 'hover:bg-current/10' : overlay ? 'bg-[#faf7f2] font-semibold text-[#2b2118]' : 'bg-primary font-semibold text-primary-foreground')}>{l.label}</Link>)}
         </nav>
-        <a href={BRAND.phoneHref} aria-label={`Call ${BRAND.phone}`} className="inline-flex items-center gap-1.5 rounded-full bg-[#e0a96d] px-4 py-2 text-sm font-bold text-[#2b2118] transition hover:brightness-110">
-          <Phone className="size-4" /> <span className="sm:hidden">Call</span><span className="hidden sm:inline">{BRAND.phone}</span>
+        <a href={BRAND.phoneHref} aria-label={`Call ${BRAND.phone}`} className="inline-flex items-center gap-1.5 rounded-full bg-[#e0a96d] px-4 py-2 text-sm font-bold text-[#2b2118] transition hover:brightness-110 sm:max-lg:size-10 sm:max-lg:justify-center sm:max-lg:p-0">
+          <Phone className="size-4" /> <span className="sm:hidden">Call</span><span className="hidden lg:inline">{BRAND.phone}</span>
         </a>
         <button type="button" aria-label="Open navigation" onClick={() => setOpen(true)} className="rounded-full p-2 md:hidden"><Menu className="size-5" /></button>
       </div>

@@ -26,6 +26,8 @@ export const BRAND = {
     { title: 'Delivery', text: 'Hot food, brought to your door.' },
     { title: 'Cards accepted', text: 'Pay by card or at your table.' },
   ],
+  /** The pin on the Google Maps listing. */
+  geo: { lat: 21.1478281, lng: 72.7663974 },
   directionsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(PLACE)}`,
   mapEmbedUrl: `https://www.google.com/maps?q=${encodeURIComponent(PLACE)}&output=embed`,
 } as const;
